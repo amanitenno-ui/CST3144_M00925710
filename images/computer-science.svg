@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
+  <rect width="600" height="360" rx="20" fill="#e8f1fb"/>
+  <rect x="105" y="45" width="390" height="235" rx="16" fill="#25364a"/>
+  <rect x="125" y="65" width="350" height="195" rx="6" fill="#102033"/>
+  <text x="155" y="125" fill="#80d6ff" font-family="monospace" font-size="27">&lt;html&gt;</text>
+  <text x="180" y="170" fill="#b6e3a8" font-family="monospace" font-size="25">Hello, world!</text>
+  <text x="155" y="215" fill="#80d6ff" font-family="monospace" font-size="27">&lt;/html&gt;</text>
+  <path d="M265 280h70l18 35H247z" fill="#50677f"/>
+  <rect x="220" y="312" width="160" height="12" rx="6" fill="#25364a"/>
+</svg>

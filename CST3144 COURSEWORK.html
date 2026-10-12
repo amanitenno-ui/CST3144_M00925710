@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>After-School Lesson</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        img {
+            width: 300px;
+            max-width: 100%;
+            height: auto;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <button @click="toggleCart" :disabled="numberOfItems === 0">
+            {{ displayCart ? 'Back to lessons' : 'Checkout' }} ({{ numberOfItems }})
+        </button>
+
+        <div v-if="!displayCart">
+            <h1>{{ lesson.subject }}</h1>
+            <p><strong>Location:</strong> {{ lesson.location }}</p>
+            <p><strong>Price:</strong> £{{ lesson.price }}</p>
+            <p><strong>Spaces available:</strong> {{ lesson.availability }}</p>
+            <img :src="lesson.image" :alt="lesson.imageAlt">
+            <p><button @click="addToCart" :disabled="!canAddToCart">Add to Cart</button></p>
+        </div>
+
+        <div v-else>
+            <h1>Checkout</h1>
+            <p v-if="numberOfItems === 0">Your cart is empty.</p>
+            <p v-else>Lesson ID{{ numberOfItems > 1 ? 's' : '' }} in your cart:</p>
+            <ul>
+                <li v-for="(lessonId, index) in cart" :key="index">Lesson {{ lessonId }}</li>
+            </ul>
+        </div>
+    </div>
+
+    <script type="module">
+        const { createApp } = Vue
+
+        const myApp = createApp({
+            data() {
+                return {
+                    lesson: {
+                        id: 1001,
+                        subject: "Computer Science",
+                        location: "Hendon",
+                        price: 25,
+                        availability: 5,
+                        image: "images/computer-science.svg",
+                        imageAlt: "A computer screen displaying code"
+                    },
+                    cart: [],
+                    displayCart: false
+                }
+            },
+            computed: {
+                canAddToCart() {
+                    return this.lesson.availability > 0
+                },
+                numberOfItems() {
+                    return this.cart.length
+                }
+            },
+            methods: {
+                addToCart() {
+                    if (this.canAddToCart) {
+                        this.cart.push(this.lesson.id)
+                        this.lesson.availability -= 1
+                    }
+                },
+                toggleCart() {
+                    this.displayCart = !this.displayCart
+                }
+            }
+        })
+
+        myApp.mount('#app')
+    </script>
+</body>
+</html>
