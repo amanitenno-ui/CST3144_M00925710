@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>After-School Lesson</title>
+    <title>After-School Lessons</title>
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
     <style>
         img {
-            width: 300px;
+            width: 250px;
             max-width: 100%;
             height: auto;
         }
@@ -15,27 +15,56 @@
 </head>
 <body>
     <div id="app">
-        <button @click="toggleCart" :disabled="numberOfItems === 0">
-            {{ displayCart ? 'Back to lessons' : 'Checkout' }} ({{ numberOfItems }})
+        <button @click="toggleCart" :disabled="numberOfItems === 0 && !displayCart">
+            {{ displayCart ? 'Back to lessons' : 'Shopping Cart' }} ({{ numberOfItems }})
         </button>
 
-        <div v-if="!displayCart">
-            <h1>{{ lesson.subject }}</h1>
-            <p><strong>Location:</strong> {{ lesson.location }}</p>
-            <p><strong>Price:</strong> £{{ lesson.price }}</p>
-            <p><strong>Spaces available:</strong> {{ lesson.availability }}</p>
-            <img :src="lesson.image" :alt="lesson.imageAlt">
-            <p><button @click="addToCart" :disabled="!canAddToCart">Add to Cart</button></p>
-        </div>
+        <main v-if="!displayCart">
+            <h1>After-School Lessons</h1>
+            <section v-for="lesson in lessons" :key="lesson.id">
+                <h2>{{ lesson.subject }}</h2>
+                <p><strong>Location:</strong> {{ lesson.location }}</p>
+                <p><strong>Price:</strong> £{{ lesson.price }}</p>
+                <p><strong>Spaces available:</strong> {{ lesson.availability }}</p>
+                <img :src="lesson.image" :alt="lesson.imageAlt">
+                <p>
+                    <button @click="addToCart(lesson)" :disabled="!canAddToCart(lesson)">
+                        Add to Cart
+                    </button>
+                </p>
+                <hr>
+            </section>
+        </main>
 
-        <div v-else>
+        <main v-else>
             <h1>Checkout</h1>
-            <p v-if="numberOfItems === 0">Your cart is empty.</p>
-            <p v-else>Lesson ID{{ numberOfItems > 1 ? 's' : '' }} in your cart:</p>
-            <ul>
-                <li v-for="(lessonId, index) in cart" :key="index">Lesson {{ lessonId }}</li>
-            </ul>
-        </div>
+            <p v-if="orderConfirmed">Your order has been confirmed. Thank you, {{ order.name }}!</p>
+
+            <template v-for="lesson in lessons" :key="lesson.id">
+                <section v-if="lessonCount(lesson.id) > 0">
+                    <h2>{{ lesson.subject }}</h2>
+                    <p>Quantity: {{ lessonCount(lesson.id) }}</p>
+                    <p>Subtotal: £{{ lesson.price * lessonCount(lesson.id) }}</p>
+                    <button @click="removeFromCart(lesson)">Remove one</button>
+                </section>
+            </template>
+
+            <p v-if="numberOfItems === 0 && !orderConfirmed">Your cart is empty.</p>
+            <p v-if="numberOfItems > 0"><strong>Total items:</strong> {{ numberOfItems }}</p>
+
+            <div v-if="numberOfItems > 0">
+                <h2>Your details</h2>
+                <p>
+                    <label for="customer-name">Name:</label>
+                    <input id="customer-name" v-model="order.name" type="text">
+                </p>
+                <p>
+                    <label for="customer-phone">Phone number:</label>
+                    <input id="customer-phone" v-model="order.telephone" type="tel">
+                </p>
+                <button @click="checkout" :disabled="!canCheckout">Confirm order</button>
+            </div>
+        </main>
     </div>
 
     <script type="module">
@@ -44,36 +73,81 @@
         const myApp = createApp({
             data() {
                 return {
-                    lesson: {
-                        id: 1001,
-                        subject: "Computer Science",
-                        location: "Hendon",
-                        price: 25,
-                        availability: 5,
-                        image: "images/computer-science.svg",
-                        imageAlt: "A computer screen displaying code"
-                    },
+                    lessons: [
+                        {
+                            id: 1001,
+                            subject: "Computer Science",
+                            location: "Hendon",
+                            price: 25,
+                            availability: 5,
+                            image: "images/computer-science.svg",
+                            imageAlt: "A computer screen displaying code"
+                        },
+                        {
+                            id: 1002,
+                            subject: "Mathematics",
+                            location: "Hendon",
+                            price: 20,
+                            availability: 5,
+                            image: "images/mathematics.svg",
+                            imageAlt: "A triangle and mathematical symbols"
+                        },
+                        {
+                            id: 1003,
+                            subject: "Art",
+                            location: "Hendon",
+                            price: 18,
+                            availability: 5,
+                            image: "images/art.svg",
+                            imageAlt: "A colourful artist palette"
+                        }
+                    ],
                     cart: [],
-                    displayCart: false
+                    displayCart: false,
+                    order: {
+                        name: "",
+                        telephone: ""
+                    },
+                    orderConfirmed: false
                 }
             },
             computed: {
-                canAddToCart() {
-                    return this.lesson.availability > 0
-                },
                 numberOfItems() {
                     return this.cart.length
+                },
+                canCheckout() {
+                    return this.order.name.trim() !== "" && this.order.telephone.trim() !== ""
                 }
             },
             methods: {
-                addToCart() {
-                    if (this.canAddToCart) {
-                        this.cart.push(this.lesson.id)
-                        this.lesson.availability -= 1
+                canAddToCart(lesson) {
+                    return lesson.availability > 0
+                },
+                addToCart(lesson) {
+                    if (this.canAddToCart(lesson)) {
+                        this.cart.push(lesson.id)
+                        lesson.availability -= 1
+                        this.orderConfirmed = false
+                    }
+                },
+                lessonCount(lessonId) {
+                    return this.cart.filter(id => id === lessonId).length
+                },
+                removeFromCart(lesson) {
+                    const cartIndex = this.cart.indexOf(lesson.id)
+                    if (cartIndex !== -1) {
+                        this.cart.splice(cartIndex, 1)
+                        lesson.availability += 1
                     }
                 },
                 toggleCart() {
                     this.displayCart = !this.displayCart
+                },
+                checkout() {
+                    if (this.canCheckout && this.numberOfItems > 0) {
+                        this.cart = []
+                        this.orderConfirmed = true
+                    }
                 }
             }
         })

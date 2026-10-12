@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
+  <rect width="600" height="360" rx="20" fill="#fff3e8"/>
+  <path d="M300 55c-115 0-205 69-205 160 0 72 61 120 132 120 33 0 53-20 53-47 0-19-13-31-13-47 0-18 15-31 36-31h49c79 0 153-30 153-88 0-38-70-67-205-67z" fill="#f6c98b" stroke="#84582c" stroke-width="8"/>
+  <circle cx="210" cy="140" r="25" fill="#ef6262"/>
+  <circle cx="285" cy="112" r="25" fill="#f3df59"/>
+  <circle cx="365" cy="120" r="25" fill="#63b879"/>
+  <circle cx="425" cy="157" r="25" fill="#5c9de8"/>
+  <circle cx="230" cy="215" r="25" fill="#ae79d6"/>
+  <text x="173" y="318" fill="#684322" font-family="sans-serif" font-size="34">Learn and create</text>
+</svg>
