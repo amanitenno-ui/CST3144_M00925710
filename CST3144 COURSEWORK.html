@@ -15,10 +15,12 @@
 </head>
 <body>
     <div id="app">
+        <!-- This button opens the cart. It is disabled until a lesson is added. -->
         <button @click="toggleCart" :disabled="numberOfItems === 0 && !displayCart">
             {{ displayCart ? 'Back to lessons' : 'Shopping Cart' }} ({{ numberOfItems }})
         </button>
 
+        <!-- Show all lessons on the main page. v-for repeats this section for each lesson. -->
         <main v-if="!displayCart">
             <h1>After-School Lessons</h1>
             <section v-for="lesson in lessons" :key="lesson.id">
@@ -27,6 +29,7 @@
                 <p><strong>Price:</strong> £{{ lesson.price }}</p>
                 <p><strong>Spaces available:</strong> {{ lesson.availability }}</p>
                 <img :src="lesson.image" :alt="lesson.imageAlt">
+                <!-- Send this lesson to addToCart when clicked; disable when no spaces remain. -->
                 <p>
                     <button @click="addToCart(lesson)" :disabled="!canAddToCart(lesson)">
                         Add to Cart
@@ -36,15 +39,18 @@
             </section>
         </main>
 
+        <!-- v-else shows the cart and checkout form when displayCart is true. -->
         <main v-else>
             <h1>Checkout</h1>
             <p v-if="orderConfirmed">Your order has been confirmed. Thank you, {{ order.name }}!</p>
 
+            <!-- Show a lesson here only when at least one copy is in the cart. -->
             <template v-for="lesson in lessons" :key="lesson.id">
                 <section v-if="lessonCount(lesson.id) > 0">
                     <h2>{{ lesson.subject }}</h2>
                     <p>Quantity: {{ lessonCount(lesson.id) }}</p>
                     <p>Subtotal: £{{ lesson.price * lessonCount(lesson.id) }}</p>
+                    <!-- Remove one copy and return its space to the lesson. -->
                     <button @click="removeFromCart(lesson)">Remove one</button>
                 </section>
             </template>
@@ -54,6 +60,7 @@
 
             <div v-if="numberOfItems > 0">
                 <h2>Your details</h2>
+                <!-- v-model keeps these input values in sync with the order data below. -->
                 <p>
                     <label for="customer-name">Name:</label>
                     <input id="customer-name" v-model="order.name" type="text">
@@ -62,6 +69,7 @@
                     <label for="customer-phone">Phone number:</label>
                     <input id="customer-phone" v-model="order.telephone" type="tel">
                 </p>
+                <!-- Enabled only after both name and phone number have been entered. -->
                 <button @click="checkout" :disabled="!canCheckout">Confirm order</button>
             </div>
         </main>
@@ -73,6 +81,7 @@
         const myApp = createApp({
             data() {
                 return {
+                    // Lesson information displayed by the v-for loop above.
                     lessons: [
                         {
                             id: 1001,
@@ -102,27 +111,35 @@
                             imageAlt: "A colourful artist palette"
                         }
                     ],
+                    // The cart stores lesson IDs. Repeated IDs mean multiple spaces booked.
                     cart: [],
+                    // Controls whether the lesson list or checkout page is visible.
                     displayCart: false,
+                    // v-model writes the customer's form entries into this object.
                     order: {
                         name: "",
                         telephone: ""
                     },
+                    // Turns true after a valid order is confirmed.
                     orderConfirmed: false
                 }
             },
             computed: {
+                // The cart button displays this count; it updates when cart changes.
                 numberOfItems() {
                     return this.cart.length
                 },
+                // The customer must enter both fields before confirming an order.
                 canCheckout() {
                     return this.order.name.trim() !== "" && this.order.telephone.trim() !== ""
                 }
             },
             methods: {
+                // A lesson can be added while it still has available spaces.
                 canAddToCart(lesson) {
                     return lesson.availability > 0
                 },
+                // Add the lesson ID to the cart and reserve one space.
                 addToCart(lesson) {
                     if (this.canAddToCart(lesson)) {
                         this.cart.push(lesson.id)
@@ -130,9 +147,11 @@
                         this.orderConfirmed = false
                     }
                 },
+                // Count how many copies of this lesson ID are in the cart.
                 lessonCount(lessonId) {
                     return this.cart.filter(id => id === lessonId).length
                 },
+                // Remove one matching ID and release its reserved space.
                 removeFromCart(lesson) {
                     const cartIndex = this.cart.indexOf(lesson.id)
                     if (cartIndex !== -1) {
@@ -140,9 +159,11 @@
                         lesson.availability += 1
                     }
                 },
+                // Switch between the lesson list and the cart/checkout page.
                 toggleCart() {
                     this.displayCart = !this.displayCart
                 },
+                // Confirm the order and clear the cart when the form is valid.
                 checkout() {
                     if (this.canCheckout && this.numberOfItems > 0) {
                         this.cart = []
