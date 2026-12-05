@@ -13,7 +13,7 @@ Full-stack coursework project with a Vue front end and an Express/Node.js API.
 
 1. In `backend/`, copy `config.env.example` to `config.env` and set `MONGODB_URI` to the Atlas connection string for the `after_school` database. Never commit `config.env`.
 2. From `backend/`, run `npm install`, then `npm start`.
-3. Serve `frontend/index.html` with Live Server. The page currently calls the local API at `http://localhost:3000`.
+3. Serve `frontend/index.html` with Live Server. On localhost it calls `http://localhost:3000`; when hosted, it calls the Render API at `https://cst3144-m00925710.onrender.com`.
 
 The Atlas database should contain `lessons`, `orders`, and `teachers` collections. The teacher records JSON can be imported into the `teachers` collection.
 

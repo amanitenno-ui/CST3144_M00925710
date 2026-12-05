@@ -384,6 +384,10 @@
 
     <script type="module">
         const { createApp } = Vue
+        // Use the local Express server for local development and Render for the hosted site.
+        const API_BASE = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+            ? 'http://localhost:3000'
+            : 'https://cst3144-m00925710.onrender.com'
 
         const myApp = createApp({
             data() {
@@ -542,7 +546,7 @@
                         const authDetails = isRegistering
                             ? { ...this.authForm, telephone: `${this.countryCode}${this.authForm.telephone}` }
                             : { email: this.authForm.email, password: this.authForm.password }
-                        const response = await fetch(`http://localhost:3000/${isRegistering ? 'register' : 'login'}`, {
+                        const response = await fetch(`${API_BASE}/${isRegistering ? 'register' : 'login'}`, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify(authDetails)
@@ -565,11 +569,11 @@
                 },
                 async fetchLessons() {
                     try {
-                        const response = await fetch('http://localhost:3000/lessons')
+                        const response = await fetch(`${API_BASE}/lessons`)
                         if (!response.ok) throw new Error(`Server returned ${response.status}`)
                         this.lessons = await response.json()
                         this.lessons.forEach(lesson => {
-                            lesson.image = `http://localhost:3000${lesson.image}`
+                            lesson.image = `${API_BASE}${lesson.image}`
                         })
                         await this.fetchTeachers()
                     } catch (error) {
@@ -580,7 +584,7 @@
                     }
                 },
                 async fetchTeachers() {
-                    const response = await fetch('http://localhost:3000/teachers')
+                    const response = await fetch(`${API_BASE}/teachers`)
                     if (!response.ok) throw new Error(`Teacher request returned ${response.status}`)
                     this.teachers = await response.json()
                 },
@@ -591,11 +595,11 @@
                         return
                     }
                     try {
-                        const response = await fetch(`http://localhost:3000/search?q=${encodeURIComponent(term)}`)
+                        const response = await fetch(`${API_BASE}/search?q=${encodeURIComponent(term)}`)
                         if (!response.ok) throw new Error(`Search request returned ${response.status}`)
                         this.searchResults = await response.json()
                         this.searchResults.forEach(lesson => {
-                            if (!lesson.image.startsWith('http')) lesson.image = `http://localhost:3000${lesson.image}`
+                            if (!lesson.image.startsWith('http')) lesson.image = `${API_BASE}${lesson.image}`
                         })
                     } catch (error) {
                         console.error('Unable to search lessons:', error)
@@ -603,7 +607,7 @@
                 },
                 async logout() {
                     try {
-                        await fetch('http://localhost:3000/logout', {
+                        await fetch(`${API_BASE}/logout`, {
                             method: 'POST',
                             headers: { Authorization: `Bearer ${this.authToken}` }
                         })
@@ -649,7 +653,7 @@
                 async checkout() {
                     if (this.canCheckout && this.numberOfItems > 0) {
                         try {
-                            const response = await fetch('http://localhost:3000/orders', {
+                            const response = await fetch(`${API_BASE}/orders`, {
                                 method: 'POST',
                                 headers: {
                                     'Content-Type': 'application/json'
@@ -665,7 +669,7 @@
                             const changedCounts = [...new Set(this.cart)].map(id => ({ id, count: this.lessonCount(id) }))
                             for (const item of changedCounts) {
                                 const lesson = this.lessons.find(entry => entry.id === item.id)
-                                const updateResponse = await fetch(`http://localhost:3000/lessons/${item.id}`, {
+                                const updateResponse = await fetch(`${API_BASE}/lessons/${item.id}`, {
                                     method: 'PUT',
                                     headers: { 'Content-Type': 'application/json' },
                                     body: JSON.stringify({ availability: lesson.availability })
