@@ -17,11 +17,11 @@ Full-stack coursework project with a Vue front end and an Express/Node.js API.
 
 The Atlas database should contain `lessons`, `orders`, and `teachers` collections. The teacher records JSON can be imported into the `teachers` collection.
 
-## Submission links (fill in after deployment)
+## Submission links
 
-- Vue repository: [add GitHub repository URL]
-- Vue app on GitHub Pages: [add GitHub Pages URL]
-- Express repository: [add GitHub repository URL]
-- Render lessons endpoint: [add Render `/lessons` URL]
+- Vue repository: https://github.com/amanitenno-ui/CST3144_M00925710_Frontend
+- Vue app on GitHub Pages: https://amanitenno-ui.github.io/CST3144_M00925710_Frontend/
+- Express repository: https://github.com/amanitenno-ui/CST3144_M00925710
+- Render lessons endpoint: https://cst3144-m00925710.onrender.com/lessons
 
 The coursework brief also requires exported MongoDB collections, exported Postman requests, and a ZIP under 10 MB. Do not include `node_modules/` or `config.env` in the ZIP.

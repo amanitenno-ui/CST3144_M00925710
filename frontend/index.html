@@ -573,7 +573,8 @@
                         if (!response.ok) throw new Error(`Server returned ${response.status}`)
                         this.lessons = await response.json()
                         this.lessons.forEach(lesson => {
-                            lesson.image = `${API_BASE}${lesson.image}`
+                            const imagePath = lesson.image.replace(/^\/image\//, '/images/')
+                            lesson.image = `${API_BASE}${imagePath}`
                         })
                         await this.fetchTeachers()
                     } catch (error) {
@@ -599,7 +600,10 @@
                         if (!response.ok) throw new Error(`Search request returned ${response.status}`)
                         this.searchResults = await response.json()
                         this.searchResults.forEach(lesson => {
-                            if (!lesson.image.startsWith('http')) lesson.image = `${API_BASE}${lesson.image}`
+                            if (!lesson.image.startsWith('http')) {
+                                const imagePath = lesson.image.replace(/^\/image\//, '/images/')
+                                lesson.image = `${API_BASE}${imagePath}`
+                            }
                         })
                     } catch (error) {
                         console.error('Unable to search lessons:', error)
