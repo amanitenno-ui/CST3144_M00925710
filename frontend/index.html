@@ -529,6 +529,32 @@
             .sort-controls { grid-template-columns: minmax(0, 1fr); }
             .filter-search { grid-column: 1; }
         }
+        .active-filters {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            grid-column: 1 / -1;
+            margin-top: 2px;
+        }
+        .active-filters-label { color: #aab8cf; font-size: .84rem; font-weight: 700; }
+        .active-filters .filter-chip {
+            min-height: 32px;
+            padding: 5px 10px;
+            border: 1px solid #3a5075;
+            border-radius: 999px;
+            color: #dce7ff;
+            background: #1a2b47;
+            box-shadow: none;
+            font-size: .78rem;
+        }
+        .active-filters .filter-chip:hover:not(:disabled) { background: #263c60; box-shadow: none; transform: none; }
+        .checkout-hint { margin: 0; color: #aab8cf; font-size: .88rem; }
+        .checkout-hint-ready { color: #89e3be; }
+        .availability-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .availability-badge { display: inline-flex; min-width: 34px; min-height: 28px; align-items: center; justify-content: center; padding: 3px 10px; border: 1px solid #2b725d; border-radius: 999px; color: #a9f0d1; background: #17362f; font-size: .8rem; font-weight: 800; }
+        .availability-badge.availability-low { border-color: #806330; color: #ffe2a3; background: #382e1e; }
+        .availability-badge.availability-full { border-color: #733b4a; color: #ffc4c8; background: #321e2c; }
     </style>
 </head>
 <body>
@@ -627,11 +653,26 @@
                     </select>
                 </div>
                 <div class="filter-field">
+                    <label for="min-price-filter">Minimum price (£)</label>
+                    <input id="min-price-filter" v-model.number="minimumPrice" type="number" min="0" step="0.01" placeholder="No minimum">
+                </div>
+                <div class="filter-field">
+                    <label for="max-price-filter">Maximum price (£)</label>
+                    <input id="max-price-filter" v-model.number="maximumPrice" type="number" min="0" step="0.01" placeholder="No maximum">
+                </div>
+                <div class="filter-field">
                     <label for="availability-filter">Availability</label>
                     <select id="availability-filter" v-model="availabilityFilter">
                         <option value="all">All lessons</option>
                         <option value="available">Spaces available</option>
                         <option value="full">Fully booked</option>
+                    </select>
+                </div>
+                <div class="filter-field">
+                    <label for="minimum-spaces-filter">At least this many spaces</label>
+                    <select id="minimum-spaces-filter" v-model.number="minimumSpaces">
+                        <option :value="0">Any number</option>
+                        <option v-for="spaces in 5" :key="spaces" :value="spaces">{{ spaces }} or more</option>
                     </select>
                 </div>
                 <div class="filter-field">
@@ -644,13 +685,19 @@
                     </select>
                 </div>
                 <div class="filter-field">
-                    <label for="sort-order">Order</label>
-                    <select id="sort-order" v-model="sortAscending">
+                    <label for="sort-order">Sort direction</label>
+                    <select id="sort-order" v-model="sortAscending" aria-label="Sort direction">
                         <option :value="true">Ascending</option>
                         <option :value="false">Descending</option>
                     </select>
                 </div>
                 <button class="clear-filters" type="button" @click="clearFilters">Clear filters</button>
+            </div>
+            <div v-if="activeFilters.length" class="active-filters" aria-label="Active lesson filters">
+                <span class="active-filters-label">Filtering by</span>
+                <button v-for="filter in activeFilters" :key="filter.key" type="button" class="filter-chip" :aria-label="`Remove ${filter.label} filter`" @click="clearFilter(filter.key)">
+                    {{ filter.label }} <span aria-hidden="true">×</span>
+                </button>
             </div>
             <p v-if="searchPending" class="search-status" role="status">Searching lessons…</p>
             <p v-if="searchError" role="alert">{{ searchError }}</p>
@@ -665,7 +712,11 @@
                 <p><strong>Location:</strong> {{ lesson.location }}</p>
                 <p><strong>Schedule:</strong> {{ lesson.schedule }}</p>
                 <p><strong>Price:</strong> £{{ lesson.price }}</p>
-                <p><strong>Spaces available:</strong> {{ lesson.availability }}</p>
+                <p class="availability-row"><strong>Spaces available:</strong>
+                    <span class="availability-badge" :class="{ 'availability-low': lesson.availability > 0 && lesson.availability <= 2, 'availability-full': lesson.availability <= 0 }">
+                        {{ lesson.availability > 0 ? lesson.availability : 'Fully booked' }}
+                    </span>
+                </p>
                 <img :src="lesson.image" :alt="lesson.imageAlt">
                 <!-- Send this lesson to addToCart when clicked; disable when no spaces remain. -->
                 <p>
@@ -687,6 +738,9 @@
             <template v-for="lesson in lessons" :key="lesson.id">
                 <section v-if="lessonCount(lesson.id) > 0">
                     <h2>{{ lesson.subject }}</h2>
+                    <p><strong>Teacher:</strong> {{ lesson.teacher }}</p>
+                    <p><strong>Location:</strong> {{ lesson.location }}</p>
+                    <p><strong>Schedule:</strong> {{ lesson.schedule }}</p>
                     <p>Quantity: {{ lessonCount(lesson.id) }}</p>
                     <p>Subtotal: £{{ lesson.price * lessonCount(lesson.id) }}</p>
                     <!-- Remove one copy and return its space to the lesson. -->
@@ -709,6 +763,10 @@
                     <label for="customer-phone">Phone number:</label>
                     <input id="customer-phone" v-model="order.telephone" type="tel" pattern="[0-9]{5,16}" title="Use 5 to 16 digits only, without the + sign" inputmode="numeric" autocomplete="tel-national" required>
                 </p>
+                <p v-if="numberOfItems === 0" class="checkout-hint">Add at least one lesson before confirming your order.</p>
+                <p v-else-if="checkoutLoading" class="checkout-hint">Please wait while your order is submitted.</p>
+                <p v-else-if="!canCheckout" class="checkout-hint">Enter a name using letters and spaces, plus a phone number with digits only, to enable checkout.</p>
+                <p v-else class="checkout-hint checkout-hint-ready">Your details are valid. You can confirm your order.</p>
                 <!-- Enabled only after both name and phone number have been entered. -->
                 <button type="submit" :disabled="!canCheckout || checkoutLoading">
                     {{ checkoutLoading ? 'Submitting order…' : 'Confirm order' }}
@@ -718,6 +776,8 @@
     </div>
 
     <script type="module">
+        import { createTeacherOptions, filterLessons, sortLessons } from './catalog.mjs'
+
         const { createApp } = Vue
         // Use the local Express server for local development and Render for the hosted site.
         const API_BASE = ['localhost', '127.0.0.1'].includes(window.location.hostname)
@@ -812,7 +872,10 @@
                     selectedTeacherId: '',
                     selectedSubject: '',
                     selectedLocation: '',
+                    minimumPrice: '',
+                    maximumPrice: '',
                     availabilityFilter: 'all',
+                    minimumSpaces: 0,
                     loadingLessons: true,
                     lessonsError: "",
                     // The chosen field and direction drive the sorted lesson list.
@@ -850,26 +913,7 @@
                         && !this.checkoutLoading
                 },
                 teacherOptions() {
-                    const linkedTeachers = this.teachers.map(teacher => {
-                        const lessonIds = this.lessons
-                            .filter(lesson => (teacher.lessonIds || []).some(id => String(id) === String(lesson.id)))
-                            .map(lesson => String(lesson.id))
-                        return {
-                            id: String(teacher.id),
-                            name: `${teacher.firstName || ''} ${teacher.lastName || ''}`.trim(),
-                            lessonIds
-                        }
-                    }).filter(teacher => teacher.name && teacher.lessonIds.length)
-                    if (linkedTeachers.length) return linkedTeachers
-
-                    // The lesson documents already contain teacher names; use them if the optional
-                    // teachers collection has not been imported yet so this filter still works.
-                    return [...new Set(this.lessons.map(lesson => lesson.teacher).filter(Boolean))]
-                        .map(name => ({
-                            id: String(name),
-                            name,
-                            lessonIds: this.lessons.filter(lesson => lesson.teacher === name).map(lesson => String(lesson.id))
-                        }))
+                    return createTeacherOptions(this.lessons, this.teachers)
                 },
                 subjectOptions() {
                     return [...new Set(this.lessons.map(lesson => lesson.subject).filter(Boolean))]
@@ -879,31 +923,37 @@
                     return [...new Set(this.lessons.map(lesson => lesson.location).filter(Boolean))]
                         .sort((first, second) => first.localeCompare(second))
                 },
+                activeFilters() {
+                    const filters = []
+                    if (this.searchTerm.trim()) filters.push({ key: 'search', label: `Search: ${this.searchTerm.trim()}` })
+                    const teacher = this.teacherOptions.find(item => item.id === String(this.selectedTeacherId))
+                    if (teacher) filters.push({ key: 'teacher', label: `Teacher: ${teacher.name}` })
+                    if (this.selectedSubject) filters.push({ key: 'subject', label: `Subject: ${this.selectedSubject}` })
+                    if (this.selectedLocation) filters.push({ key: 'location', label: `Location: ${this.selectedLocation}` })
+                    if (this.minimumPrice !== '') filters.push({ key: 'minimumPrice', label: `Min £${this.minimumPrice}` })
+                    if (this.maximumPrice !== '') filters.push({ key: 'maximumPrice', label: `Max £${this.maximumPrice}` })
+                    if (this.availabilityFilter !== 'all') {
+                        filters.push({ key: 'availability', label: this.availabilityFilter === 'available' ? 'Spaces available' : 'Fully booked' })
+                    }
+                    if (Number(this.minimumSpaces) > 0) filters.push({ key: 'minimumSpaces', label: `${this.minimumSpaces}+ spaces` })
+                    return filters
+                },
                 // Apply text search and every selected filter before sorting the matching lessons.
                 filteredLessons() {
                     const source = this.searchTerm.trim() ? this.searchResults : this.lessons
-                    return source.filter(lesson => {
-                        const selectedTeacher = this.teacherOptions.find(item => item.id === String(this.selectedTeacherId))
-                        const teacherMatches = !selectedTeacher || selectedTeacher.lessonIds.includes(String(lesson.id))
-                        const subjectMatches = !this.selectedSubject || lesson.subject === this.selectedSubject
-                        const locationMatches = !this.selectedLocation || lesson.location === this.selectedLocation
-                        const availabilityMatches = this.availabilityFilter === 'all'
-                            || (this.availabilityFilter === 'available' && Number(lesson.availability) > 0)
-                            || (this.availabilityFilter === 'full' && Number(lesson.availability) <= 0)
-                        return teacherMatches && subjectMatches && locationMatches && availabilityMatches
-                    })
+                    return filterLessons(source, {
+                        teacherId: this.selectedTeacherId,
+                        subject: this.selectedSubject,
+                        location: this.selectedLocation,
+                        minimumPrice: this.minimumPrice,
+                        maximumPrice: this.maximumPrice,
+                        availability: this.availabilityFilter,
+                        minimumSpaces: this.minimumSpaces
+                    }, this.teacherOptions)
                 },
                 // Sort a copy so changing the display order does not reorder the source data.
                 sortedLessons() {
-                    const direction = this.sortAscending ? 1 : -1
-                    return [...this.filteredLessons].sort((first, second) => {
-                        const firstValue = first[this.sortType]
-                        const secondValue = second[this.sortType]
-                        if (typeof firstValue === "string") {
-                            return firstValue.localeCompare(secondValue) * direction
-                        }
-                        return (firstValue - secondValue) * direction
-                    })
+                    return sortLessons(this.filteredLessons, this.sortType, this.sortAscending)
                 }
             },
             methods: {
@@ -1021,11 +1071,31 @@
                     this.selectedTeacherId = ''
                     this.selectedSubject = ''
                     this.selectedLocation = ''
+                    this.minimumPrice = ''
+                    this.maximumPrice = ''
                     this.availabilityFilter = 'all'
+                    this.minimumSpaces = 0
                     this.sortType = 'subject'
                     this.sortAscending = true
                     clearTimeout(this.searchTimer)
                     this.searchRequestId += 1
+                },
+                clearFilter(key) {
+                    const defaults = {
+                        teacher: () => { this.selectedTeacherId = '' },
+                        subject: () => { this.selectedSubject = '' },
+                        location: () => { this.selectedLocation = '' },
+                        minimumPrice: () => { this.minimumPrice = '' },
+                        maximumPrice: () => { this.maximumPrice = '' },
+                        availability: () => { this.availabilityFilter = 'all' },
+                        minimumSpaces: () => { this.minimumSpaces = 0 }
+                    }
+                    if (key === 'search') {
+                        this.searchTerm = ''
+                        this.searchLessons()
+                    } else if (defaults[key]) {
+                        defaults[key]()
+                    }
                 },
                 async logout() {
                     try {
