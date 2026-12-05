@@ -1,9 +1,9 @@
-# AI Use Record
+# AI Use Record - student review required
 
-This draft records AI assistance used while developing the CST3144 coursework. Review it and correct any details before submission.
+This draft records the AI assistance used on the CST3144 project. The student must check it against their actual use, complete any module-handbook fields that apply, and be able to explain and edit the submitted code independently.
 
 | Tool and date | Scope and purpose | Example prompts | How suggestions were checked | Project phase |
 |---|---|---|---|---|
-| ChatGPT, 4–5 December 2026 | Amber assistive use: planning, targeted code assistance, comments, and coursework checklist review | “Make sure my code ticks all coursework boxes”; “Add teacher and schedule details”; “Add backend search and teacher selection; skip enrolment” | Compared features with the supplied coursework brief and lab PDFs; reviewed the generated code. The Atlas connection and full application still need to be run and checked by the student. | Project planning, Express API, Vue lesson display, MongoDB preparation |
+| ChatGPT, 4-5 December 2026 | Coursework checklist review; targeted implementation and debugging assistance for Vue layout, lesson search and filters, checkout validation, Express routes, teacher data, comments, and route regression checks. | “Make sure my code ticks all coursework boxes”; “make a more thorough filter function and a more thorough search function”; “make sure the checkout works properly.” | Compared the implementation with the supplied coursework brief; ran JavaScript syntax checks and `npm test` using in-memory collections; checked live GET routes and search results. A successful order was not submitted to the live Atlas database. | Requirements review, Vue front end, Express API, Atlas teacher data, regression checks |
 
-The student should be able to explain and edit all assisted code during the demonstration. GenAI is not permitted during the demonstration.
+The coursework brief permits assistive GenAI use for code but requires the student to understand and explain their work. GenAI is not permitted during the demonstration. The student must ensure this record accurately reflects their use before submission.
