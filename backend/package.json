@@ -5,7 +5,8 @@
   "description": "Express backend for the CST3144 after-school lessons coursework",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test"
   },
   "dependencies": {
     "cors": "^2.8.5",

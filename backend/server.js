@@ -258,4 +258,13 @@ async function startServer() {
     }
 }
 
-startServer()
+// Keep the server executable in production while allowing routes to be tested with in-memory collections.
+if (require.main === module) startServer()
+
+function setCollectionsForTests(collections) {
+    lessonsCollection = collections.lessons
+    ordersCollection = collections.orders
+    teachersCollection = collections.teachers
+}
+
+module.exports = { app, setCollectionsForTests }
