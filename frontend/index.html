@@ -485,6 +485,50 @@
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
         }
+
+        .sort-controls .clear-filters {
+            border: 1px solid #465672;
+            color: #dbe6fb;
+            background: #1d2a40;
+            box-shadow: none;
+        }
+        .sort-controls .clear-filters:hover:not(:disabled) { background: #2a3a56; box-shadow: none; }
+        .sort-controls {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            align-items: end;
+        }
+        .filter-field { display: grid; min-width: 0; gap: 7px; }
+        .filter-field label { color: #d1dced; font-size: .8rem; }
+        .filter-field input, .filter-field select { width: 100%; min-width: 0; }
+        .filter-search { grid-column: span 2; }
+        .sort-controls .clear-filters { min-height: 44px; }
+        .results-count, .search-status { grid-column: 1 / -1; margin: 5px 0 0; color: #aab8cf; font-size: .9rem; }
+        .checkout-page > .checkout-form {
+            display: grid;
+            gap: 12px;
+            margin: 14px 0;
+            padding: 22px;
+            border: 1px solid #2b3850;
+            border-radius: 15px;
+            background: linear-gradient(155deg, #172338, #121c2d);
+            box-shadow: 0 12px 30px rgb(0 0 0 / 20%);
+        }
+        .checkout-form h2 { margin-bottom: 0; }
+        .checkout-form p { margin: 3px 0; }
+        .checkout-form label { display: block; margin-bottom: 6px; color: #d1dced; }
+        .checkout-form input { margin: 0; }
+        .checkout-form button { min-height: 46px; border-radius: 10px; }
+        .order-success { padding: 14px 16px; border: 1px solid #2c725c; border-radius: 10px; color: #a9f0d1; background: #142f2b; }
+
+        @media (max-width: 760px) {
+            .sort-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .filter-search { grid-column: span 2; }
+        }
+        @media (max-width: 480px) {
+            .sort-controls { grid-template-columns: minmax(0, 1fr); }
+            .filter-search { grid-column: 1; }
+        }
     </style>
 </head>
 <body>
@@ -553,31 +597,67 @@
             <h1>Explore lessons</h1>
             <p v-if="loadingLessons">Loading lessons…</p>
             <p v-if="lessonsError" role="alert">{{ lessonsError }}</p>
-            <!-- These controls choose the field and direction used by sortedLessons. -->
+            <!-- Search calls the backend; the dropdowns can then be combined with it. -->
             <div class="sort-controls">
-                <label for="lesson-search">Search lessons:</label>
-                <input id="lesson-search" v-model="searchTerm" @input="searchLessons" type="search" placeholder="Subject, location, price or spaces">
-                <label for="teacher-filter">Teacher:</label>
-                <select id="teacher-filter" v-model="selectedTeacherId">
-                    <option value="">All teachers</option>
-                    <option v-for="teacher in teachers" :key="teacher.id" :value="teacher.id">
-                        {{ teacher.firstName }} {{ teacher.lastName }}
-                    </option>
-                </select>
-                <label for="sort-type">Sort by:</label>
-                <select id="sort-type" v-model="sortType">
-                    <option value="subject">Subject</option>
-                    <option value="location">Location</option>
-                    <option value="price">Price</option>
-                    <option value="availability">Availability</option>
-                </select>
-                <label for="sort-order">Order:</label>
-                <select id="sort-order" v-model="sortAscending">
-                    <option :value="true">Ascending</option>
-                    <option :value="false">Descending</option>
-                </select>
+                <div class="filter-field filter-search">
+                    <label for="lesson-search">Search lessons</label>
+                    <input id="lesson-search" v-model="searchTerm" @input="searchLessons" type="search" placeholder="Try a subject, teacher, time or price">
+                </div>
+                <div class="filter-field">
+                    <label for="teacher-filter">Teacher</label>
+                    <select id="teacher-filter" v-model="selectedTeacherId">
+                        <option value="">All teachers</option>
+                        <option v-for="teacher in teacherOptions" :key="teacher.id" :value="teacher.id">
+                            {{ teacher.name }}
+                        </option>
+                    </select>
+                </div>
+                <div class="filter-field">
+                    <label for="subject-filter">Subject</label>
+                    <select id="subject-filter" v-model="selectedSubject">
+                        <option value="">All subjects</option>
+                        <option v-for="subject in subjectOptions" :key="subject" :value="subject">{{ subject }}</option>
+                    </select>
+                </div>
+                <div class="filter-field">
+                    <label for="location-filter">Location</label>
+                    <select id="location-filter" v-model="selectedLocation">
+                        <option value="">All locations</option>
+                        <option v-for="location in locationOptions" :key="location" :value="location">{{ location }}</option>
+                    </select>
+                </div>
+                <div class="filter-field">
+                    <label for="availability-filter">Availability</label>
+                    <select id="availability-filter" v-model="availabilityFilter">
+                        <option value="all">All lessons</option>
+                        <option value="available">Spaces available</option>
+                        <option value="full">Fully booked</option>
+                    </select>
+                </div>
+                <div class="filter-field">
+                    <label for="sort-type">Sort by</label>
+                    <select id="sort-type" v-model="sortType">
+                        <option value="subject">Subject</option>
+                        <option value="location">Location</option>
+                        <option value="price">Price</option>
+                        <option value="availability">Availability</option>
+                    </select>
+                </div>
+                <div class="filter-field">
+                    <label for="sort-order">Order</label>
+                    <select id="sort-order" v-model="sortAscending">
+                        <option :value="true">Ascending</option>
+                        <option :value="false">Descending</option>
+                    </select>
+                </div>
+                <button class="clear-filters" type="button" @click="clearFilters">Clear filters</button>
             </div>
-            <p v-if="!loadingLessons && sortedLessons.length === 0">No matching lessons found.</p>
+            <p v-if="searchPending" class="search-status" role="status">Searching lessons…</p>
+            <p v-if="searchError" role="alert">{{ searchError }}</p>
+            <p v-if="!loadingLessons && !searchPending && !searchError && sortedLessons.length === 0">No matching lessons found. Try changing or clearing your filters.</p>
+            <p v-if="!loadingLessons && !searchPending && sortedLessons.length > 0" class="results-count" role="status">
+                Showing {{ sortedLessons.length }} of {{ lessons.length }} lessons
+            </p>
             <section v-for="lesson in sortedLessons" :key="lesson.id">
                 <h2>{{ lesson.subject }}</h2>
                 <!-- Teacher and schedule make each lesson listing more informative. -->
@@ -600,7 +680,8 @@
         <!-- v-else shows the cart and checkout form when displayCart is true. -->
         <main v-else-if="isLoggedIn" class="checkout-page">
             <h1>Checkout</h1>
-            <p v-if="orderConfirmed">Your order has been confirmed. Thank you, {{ order.name }}!</p>
+            <p v-if="orderConfirmed" class="order-success" role="status">Your order has been confirmed. Thank you, {{ order.name }}!</p>
+            <p v-if="orderError" role="alert">{{ orderError }}</p>
 
             <!-- Show a lesson here only when at least one copy is in the cart. -->
             <template v-for="lesson in lessons" :key="lesson.id">
@@ -615,21 +696,24 @@
 
             <p v-if="numberOfItems === 0 && !orderConfirmed">Your cart is empty.</p>
             <p v-if="numberOfItems > 0"><strong>Total items:</strong> {{ numberOfItems }}</p>
+            <p v-if="numberOfItems > 0"><strong>Order total:</strong> £{{ orderTotal.toFixed(2) }}</p>
 
-            <div v-if="numberOfItems > 0">
+            <form class="checkout-form" @submit.prevent="checkout">
                 <h2>Your details</h2>
                 <!-- v-model keeps these input values in sync with the order data below. -->
                 <p>
                     <label for="customer-name">Name:</label>
-                    <input id="customer-name" v-model="order.name" type="text" pattern="[A-Za-z]+" title="Use letters only, with no spaces" required>
+                    <input id="customer-name" v-model="order.name" type="text" pattern="[A-Za-z ]+" title="Use letters and spaces only" autocomplete="name" required>
                 </p>
                 <p>
                     <label for="customer-phone">Phone number:</label>
-                    <input id="customer-phone" v-model="order.telephone" type="tel" pattern="[0-9]+" title="Use digits only" required>
+                    <input id="customer-phone" v-model="order.telephone" type="tel" pattern="[0-9]{5,16}" title="Use 5 to 16 digits only, without the + sign" inputmode="numeric" autocomplete="tel-national" required>
                 </p>
                 <!-- Enabled only after both name and phone number have been entered. -->
-                <button @click="checkout" :disabled="!canCheckout">Confirm order</button>
-            </div>
+                <button type="submit" :disabled="!canCheckout || checkoutLoading">
+                    {{ checkoutLoading ? 'Submitting order…' : 'Confirm order' }}
+                </button>
+            </form>
         </main>
     </div>
 
@@ -721,7 +805,14 @@
                     teachers: [],
                     searchTerm: '',
                     searchResults: [],
+                    searchError: '',
+                    searchPending: false,
+                    searchTimer: null,
+                    searchRequestId: 0,
                     selectedTeacherId: '',
+                    selectedSubject: '',
+                    selectedLocation: '',
+                    availabilityFilter: 'all',
                     loadingLessons: true,
                     lessonsError: "",
                     // The chosen field and direction drive the sorted lesson list.
@@ -736,6 +827,8 @@
                         name: "",
                         telephone: ""
                     },
+                    checkoutLoading: false,
+                    orderError: '',
                     // Turns true after a valid order is confirmed.
                     orderConfirmed: false
                 }
@@ -745,16 +838,60 @@
                 numberOfItems() {
                     return this.cart.length
                 },
+                orderTotal() {
+                    return this.lessons.reduce((total, lesson) =>
+                        total + Number(lesson.price || 0) * this.lessonCount(lesson.id), 0)
+                },
                 // The customer must enter both fields before confirming an order.
                 canCheckout() {
-                    return /^[A-Za-z]+$/.test(this.order.name.trim()) && /^[0-9]+$/.test(this.order.telephone.trim())
+                    return this.numberOfItems > 0
+                        && /^[A-Za-z ]+$/.test(this.order.name.trim())
+                        && /^[0-9]{5,16}$/.test(this.order.telephone.trim())
+                        && !this.checkoutLoading
                 },
-                // Search results come from the backend; teacher selection narrows those results.
+                teacherOptions() {
+                    const linkedTeachers = this.teachers.map(teacher => {
+                        const lessonIds = this.lessons
+                            .filter(lesson => (teacher.lessonIds || []).some(id => String(id) === String(lesson.id)))
+                            .map(lesson => String(lesson.id))
+                        return {
+                            id: String(teacher.id),
+                            name: `${teacher.firstName || ''} ${teacher.lastName || ''}`.trim(),
+                            lessonIds
+                        }
+                    }).filter(teacher => teacher.name && teacher.lessonIds.length)
+                    if (linkedTeachers.length) return linkedTeachers
+
+                    // The lesson documents already contain teacher names; use them if the optional
+                    // teachers collection has not been imported yet so this filter still works.
+                    return [...new Set(this.lessons.map(lesson => lesson.teacher).filter(Boolean))]
+                        .map(name => ({
+                            id: String(name),
+                            name,
+                            lessonIds: this.lessons.filter(lesson => lesson.teacher === name).map(lesson => String(lesson.id))
+                        }))
+                },
+                subjectOptions() {
+                    return [...new Set(this.lessons.map(lesson => lesson.subject).filter(Boolean))]
+                        .sort((first, second) => first.localeCompare(second))
+                },
+                locationOptions() {
+                    return [...new Set(this.lessons.map(lesson => lesson.location).filter(Boolean))]
+                        .sort((first, second) => first.localeCompare(second))
+                },
+                // Apply text search and every selected filter before sorting the matching lessons.
                 filteredLessons() {
                     const source = this.searchTerm.trim() ? this.searchResults : this.lessons
-                    const teacher = this.teachers.find(item => String(item.id) === String(this.selectedTeacherId))
-                    if (!teacher) return source
-                    return source.filter(lesson => teacher.lessonIds.includes(lesson.id))
+                    return source.filter(lesson => {
+                        const selectedTeacher = this.teacherOptions.find(item => item.id === String(this.selectedTeacherId))
+                        const teacherMatches = !selectedTeacher || selectedTeacher.lessonIds.includes(String(lesson.id))
+                        const subjectMatches = !this.selectedSubject || lesson.subject === this.selectedSubject
+                        const locationMatches = !this.selectedLocation || lesson.location === this.selectedLocation
+                        const availabilityMatches = this.availabilityFilter === 'all'
+                            || (this.availabilityFilter === 'available' && Number(lesson.availability) > 0)
+                            || (this.availabilityFilter === 'full' && Number(lesson.availability) <= 0)
+                        return teacherMatches && subjectMatches && locationMatches && availabilityMatches
+                    })
                 },
                 // Sort a copy so changing the display order does not reorder the source data.
                 sortedLessons() {
@@ -807,7 +944,8 @@
                         this.authToken = result.token
                         this.currentUser = result.user
                         this.order.name = result.user.name
-                        this.order.telephone = result.user.telephone
+                        // Checkout's coursework validation requires digits, so remove the saved + country-code punctuation.
+                        this.order.telephone = String(result.user.telephone || '').replace(/\D/g, '')
                         this.isLoggedIn = true
                         await this.fetchLessons()
                     } catch (error) {
@@ -842,23 +980,52 @@
                 },
                 async searchLessons() {
                     const term = this.searchTerm.trim()
+                    clearTimeout(this.searchTimer)
+                    const requestId = ++this.searchRequestId
                     if (!term) {
                         this.searchResults = []
+                        this.searchError = ''
+                        this.searchPending = false
                         return
                     }
-                    try {
-                        const response = await fetch(`${API_BASE}/search?q=${encodeURIComponent(term)}`)
-                        if (!response.ok) throw new Error(`Search request returned ${response.status}`)
-                        this.searchResults = await response.json()
-                        this.searchResults.forEach(lesson => {
-                            if (!lesson.image.startsWith('http')) {
-                                const imagePath = lesson.image.replace(/^\/image\//, '/images/')
-                                lesson.image = `${API_BASE}${imagePath}`
+                    this.searchPending = true
+                    this.searchError = ''
+                    this.searchTimer = setTimeout(async () => {
+                        try {
+                            const response = await fetch(`${API_BASE}/search?q=${encodeURIComponent(term)}`)
+                            if (!response.ok) throw new Error(`Search request returned ${response.status}`)
+                            const results = await response.json()
+                            if (requestId !== this.searchRequestId) return
+                            results.forEach(lesson => {
+                                if (!lesson.image.startsWith('http')) {
+                                    const imagePath = lesson.image.replace(/^\/image\//, '/images/')
+                                    lesson.image = `${API_BASE}${imagePath}`
+                                }
+                            })
+                            this.searchResults = results
+                        } catch (error) {
+                            if (requestId === this.searchRequestId) {
+                                this.searchError = 'Search is temporarily unavailable. Please try again.'
+                                console.error('Unable to search lessons:', error)
                             }
-                        })
-                    } catch (error) {
-                        console.error('Unable to search lessons:', error)
-                    }
+                        } finally {
+                            if (requestId === this.searchRequestId) this.searchPending = false
+                        }
+                    }, 220)
+                },
+                clearFilters() {
+                    this.searchTerm = ''
+                    this.searchResults = []
+                    this.searchError = ''
+                    this.searchPending = false
+                    this.selectedTeacherId = ''
+                    this.selectedSubject = ''
+                    this.selectedLocation = ''
+                    this.availabilityFilter = 'all'
+                    this.sortType = 'subject'
+                    this.sortAscending = true
+                    clearTimeout(this.searchTimer)
+                    this.searchRequestId += 1
                 },
                 async logout() {
                     try {
@@ -906,37 +1073,44 @@
                 },
                 // Send the order, including the selected lesson IDs, to the backend.
                 async checkout() {
-                    if (this.canCheckout && this.numberOfItems > 0) {
-                        try {
-                            const response = await fetch(`${API_BASE}/orders`, {
-                                method: 'POST',
-                                headers: {
-                                    'Content-Type': 'application/json'
-                                },
-                                body: JSON.stringify({
-                                    name: this.order.name.trim(),
-                                    telephone: this.order.telephone.trim(),
-                                    lessonIds: [...this.cart]
-                                })
+                    if (!this.canCheckout) return
+                    this.checkoutLoading = true
+                    this.orderError = ''
+                    this.orderConfirmed = false
+                    try {
+                        const response = await fetch(`${API_BASE}/orders`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                name: this.order.name.trim(),
+                                telephone: this.order.telephone.trim(),
+                                lessonIds: [...this.cart]
                             })
-                            if (!response.ok) throw new Error(`Server returned ${response.status}`)
-                            // Persist each lesson with an explicit PUT update after the order is accepted.
-                            const changedCounts = [...new Set(this.cart)].map(id => ({ id, count: this.lessonCount(id) }))
-                            for (const item of changedCounts) {
-                                const lesson = this.lessons.find(entry => entry.id === item.id)
-                                const updateResponse = await fetch(`${API_BASE}/lessons/${item.id}`, {
-                                    method: 'PUT',
-                                    headers: { 'Content-Type': 'application/json' },
-                                    body: JSON.stringify({ availability: lesson.availability })
-                                })
-                                if (!updateResponse.ok) throw new Error(`Lesson update failed: ${updateResponse.status}`)
-                            }
-                            this.cart = []
-                            this.orderConfirmed = true
-                        } catch (error) {
-                            console.error('Unable to submit order:', error)
-                            alert('The order could not be submitted. Make sure the backend server is running and try again.')
+                        })
+                        const result = await response.json()
+                        if (!response.ok) throw new Error(result.error || `Order request returned ${response.status}`)
+
+                        // Persist remaining spaces with the coursework-required PUT route after the POST succeeds.
+                        const changedLessons = [...new Set(this.cart)]
+                        for (const id of changedLessons) {
+                            const lesson = this.lessons.find(entry => String(entry.id) === String(id))
+                            if (!lesson) throw new Error(`Lesson ${id} is no longer in the lesson list.`)
+                            const updateResponse = await fetch(`${API_BASE}/lessons/${id}`, {
+                                method: 'PUT',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ availability: lesson.availability })
+                            })
+                            if (!updateResponse.ok) throw new Error(`Availability update returned ${updateResponse.status}`)
                         }
+                        this.cart = []
+                        this.orderConfirmed = true
+                    } catch (error) {
+                        this.orderError = error.message === 'Failed to fetch'
+                            ? 'Could not reach the order service. Check your connection and try again.'
+                            : `We could not complete checkout: ${error.message}`
+                        console.error('Unable to submit order:', error)
+                    } finally {
+                        this.checkoutLoading = false
                     }
                 }
             }

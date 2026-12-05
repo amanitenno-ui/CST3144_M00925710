@@ -121,15 +121,16 @@ app.post('/logout', requireLogin, (request, response) => {
     response.json({ message: 'Logged out.' })
 })
 
-// Search runs on the server across the requested lesson fields, then sends matches as JSON.
+// Search runs on the server across lesson details, then sends matches to the front end as JSON.
 app.get('/search', async (request, response) => {
-    const term = String(request.query.q || '').trim().toLowerCase()
+    const normalize = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    const term = normalize(request.query.q || '').trim()
     if (!term) return response.json([])
     try {
         const allLessons = await lessonsCollection.find({}).toArray()
         const matches = allLessons.filter(lesson =>
-            [lesson.subject, lesson.location, lesson.price, lesson.availability]
-                .some(value => String(value).toLowerCase().includes(term))
+            [lesson.subject, lesson.location, lesson.teacher, lesson.schedule, lesson.price, lesson.availability, lesson.id]
+                .some(value => normalize(value).includes(term))
         )
         response.json(matches)
     } catch (error) {
@@ -182,9 +183,35 @@ app.post('/orders', async (request, response) => {
     if (typeof name !== 'string' || typeof telephone !== 'string' || !Array.isArray(lessonIds)) {
         return response.status(400).json({ error: 'Order must include name, telephone, and lessonIds.' })
     }
+    if (!/^[A-Za-z ]+$/.test(name.trim())) {
+        return response.status(400).json({ error: 'Name must contain letters and spaces only.' })
+    }
+    if (!/^\d{5,16}$/.test(telephone.trim())) {
+        return response.status(400).json({ error: 'Phone number must contain 5 to 16 digits only.' })
+    }
+    if (lessonIds.length === 0 || lessonIds.some(id => !Number.isInteger(Number(id)))) {
+        return response.status(400).json({ error: 'Order must include at least one valid lesson ID.' })
+    }
 
-    const order = { name, telephone, lessonIds, quantities: lessonIds.reduce((counts, id) => ({ ...counts, [id]: (counts[id] || 0) + 1 }), {}) }
+    const normalizedLessonIds = lessonIds.map(Number)
+    const requestedLessons = [...new Set(normalizedLessonIds)]
+
+    const order = {
+        name: name.trim(),
+        telephone: telephone.trim(),
+        lessonIds: normalizedLessonIds,
+        quantities: normalizedLessonIds.reduce((counts, id) => ({ ...counts, [id]: (counts[id] || 0) + 1 }), {})
+    }
     try {
+        for (const id of requestedLessons) {
+            const lesson = await lessonsCollection.findOne({ id })
+            if (!lesson) {
+                return response.status(400).json({ error: `Lesson ${id} does not exist.` })
+            }
+            if (Number(lesson.availability) < order.quantities[id]) {
+                return response.status(409).json({ error: `Not enough spaces remain for lesson ${id}. Refresh the lesson list and update your cart.` })
+            }
+        }
         // Store the submitted order in Atlas so it remains after the server restarts.
         const result = await ordersCollection.insertOne(order)
         console.log('New order saved:', result.insertedId.toString())
@@ -212,6 +239,17 @@ async function startServer() {
         lessonsCollection = database.collection('lessons')
         ordersCollection = database.collection('orders')
         teachersCollection = database.collection('teachers')
+        const existingTeacherCount = await teachersCollection.countDocuments()
+        if (existingTeacherCount === 0) {
+            const teacherFile = path.join(__dirname, 'data', 'teachers-import.json')
+            if (fs.existsSync(teacherFile)) {
+                const initialTeachers = JSON.parse(fs.readFileSync(teacherFile, 'utf8'))
+                if (initialTeachers.length) {
+                    await teachersCollection.insertMany(initialTeachers)
+                    console.log(`Loaded ${initialTeachers.length} starter teacher records into the empty teachers collection.`)
+                }
+            }
+        }
         console.log('Connected to the after_school database on Atlas.')
         app.listen(PORT, () => console.log(`Coursework backend listening on port ${PORT}`))
     } catch (error) {
