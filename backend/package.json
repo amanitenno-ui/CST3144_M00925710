@@ -1,0 +1,16 @@
+{
+  "name": "cst3144-coursework-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Express backend for the CST3144 after-school lessons coursework",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^18.0.10",
+    "express": "^4.21.2",
+    "mongodb": "^7.10.0"
+  }
+}

@@ -1,0 +1,8 @@
+# Installed locally by npm; keep dependency files out of GitHub.
+node_modules/
+**/node_modules/
+.DS_Store
+# Locally saved account details should not be committed to the coursework repo.
+users.json
+# Atlas credentials are local secrets and must never be committed.
+config.env

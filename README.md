@@ -1,0 +1,27 @@
+# CST3144 After-School Lessons
+
+Full-stack coursework project with a Vue front end and an Express/Node.js API.
+
+## Project folders
+
+- `frontend/` — Vue app (`index.html`).
+- `backend/` — Express server, native MongoDB driver, and lesson images.
+- `render.yaml` — Render service definition for the Express app (`backend/` is its root).
+- `AI-USE-RECORD.md` — record of AI assistance for the submission.
+
+## Run locally
+
+1. In `backend/`, copy `config.env.example` to `config.env` and set `MONGODB_URI` to the Atlas connection string for the `after_school` database. Never commit `config.env`.
+2. From `backend/`, run `npm install`, then `npm start`.
+3. Serve `frontend/index.html` with Live Server. The page currently calls the local API at `http://localhost:3000`.
+
+The Atlas database should contain `lessons`, `orders`, and `teachers` collections. The teacher records JSON can be imported into the `teachers` collection.
+
+## Submission links (fill in after deployment)
+
+- Vue repository: [add GitHub repository URL]
+- Vue app on GitHub Pages: [add GitHub Pages URL]
+- Express repository: [add GitHub repository URL]
+- Render lessons endpoint: [add Render `/lessons` URL]
+
+The coursework brief also requires exported MongoDB collections, exported Postman requests, and a ZIP under 10 MB. Do not include `node_modules/` or `config.env` in the ZIP.

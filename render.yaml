@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: m00925710-after-school
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    plan: free
+    envVars:
+      - key: MONGODB_URI
+        sync: false

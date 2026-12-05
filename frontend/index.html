@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>After-School Lessons</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        /* Plain CSS: color variables, grid layout, cards, controls, and responsive breakpoints. */
+        :root {
+            font-family: Arial, Helvetica, sans-serif;
+            color: #18243a;
+            background: #f2f5fa;
+            font-synthesis: none;
+            --ink: #18243a;
+            --muted: #64718a;
+            --blue: #3157d5;
+            --line: #e1e7f0;
+            --card: #fff;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            background: radial-gradient(ellipse at 85% 0%, #dce6ff 0, transparent 35%), #f2f5fa;
+        }
+
+        #app {
+            width: min(1180px, calc(100% - 48px));
+            margin: 0 auto;
+            padding: 28px 0 64px;
+        }
+
+        /* The first button acts as a compact, always-visible cart control. */
+        .app-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .app-actions button {
+            border: 1px solid #d6def1;
+            color: var(--ink);
+            background: #fff;
+            box-shadow: 0 8px 24px rgb(31 50 91 / 8%);
+        }
+
+        .auth-page {
+            display: grid;
+            min-height: calc(100vh - 92px);
+            place-items: center;
+        }
+
+        .auth-card {
+            width: min(100%, 470px);
+            padding: clamp(24px, 6vw, 42px);
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            background: #fff;
+            box-shadow: 0 24px 70px rgb(31 50 91 / 13%);
+        }
+
+        .auth-card .auth-kicker {
+            margin: 0 0 12px;
+            color: var(--blue);
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+        }
+
+        .auth-card h1 { margin-bottom: 10px; font-size: clamp(2rem, 6vw, 2.7rem); }
+        .auth-card h1::after { display: none; }
+        .auth-intro { margin: 0 0 24px; }
+        .auth-card form { display: grid; gap: 10px; }
+        .auth-card form label { margin-top: 5px; font-size: 0.9rem; }
+        .auth-card form input { width: 100%; }
+        .phone-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+        .phone-fields select, .phone-fields input { width: 100%; min-width: 0; }
+        .password-field { display: flex; min-width: 0; gap: 8px; }
+        .password-field input { width: 100%; min-width: 0; flex: 1; }
+        .password-field .reveal-button { flex: 0 0 auto; padding: 0 12px; color: var(--blue); background: #eef2ff; box-shadow: none; }
+        .password-field .reveal-button:hover:not(:disabled) { transform: none; background: #e1e8ff; box-shadow: none; }
+        .password-rules { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin: 2px 0 8px; padding: 0; list-style: none; color: #78849a; font-size: 0.8rem; }
+        .password-rules li::before { margin-right: 6px; color: #a1aabc; content: "○"; }
+        .password-rules li.met { color: #19734a; }
+        .password-rules li.met::before { color: #19734a; content: "✓"; }
+        .auth-submit { margin-top: 12px; padding: 13px; }
+        .auth-switch { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 22px 0 0; font-size: 0.9rem; }
+        .auth-switch button { padding: 4px 6px; color: var(--blue); background: transparent; box-shadow: none; }
+        .auth-switch button:hover:not(:disabled) { transform: none; background: #eef2ff; box-shadow: none; }
+
+        main > h1 {
+            margin: 0 0 12px;
+            color: var(--ink);
+            font-size: clamp(2.2rem, 5vw, 4rem);
+            letter-spacing: -0.055em;
+            line-height: 1.05;
+        }
+
+        main > h1::after {
+            display: block;
+            width: 64px;
+            height: 5px;
+            margin-top: 18px;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #3157d5, #8a62ee);
+            content: "";
+        }
+
+        h2 { margin: 0 0 14px; color: #233454; font-size: 1.3rem; }
+        p { color: var(--muted); line-height: 1.55; }
+        strong { color: #34425b; }
+
+        button, select, input { font: inherit; }
+
+        button {
+            border: 0;
+            border-radius: 9px;
+            padding: 11px 16px;
+            color: #fff;
+            background: var(--blue);
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            background: #2444b4;
+            box-shadow: 0 8px 18px rgb(49 87 213 / 24%);
+        }
+
+        button:focus-visible, select:focus-visible, input:focus-visible {
+            outline: 3px solid #a8bbff;
+            outline-offset: 2px;
+        }
+
+        button:disabled { color: #8490a4; background: #e4e8ef; cursor: not-allowed; }
+
+        .sort-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            margin: 28px 0 22px;
+            padding: 17px 20px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: rgb(255 255 255 / 82%);
+            box-shadow: 0 8px 24px rgb(31 50 91 / 5%);
+        }
+
+        select, input {
+            max-width: 100%;
+            min-height: 42px;
+            padding: 9px 12px;
+            border: 1px solid #d4dce9;
+            border-radius: 8px;
+            color: var(--ink);
+            background: #fff;
+        }
+
+        .sort-controls label { margin-left: 6px; color: #53617a; font-size: 0.9rem; font-weight: 700; }
+
+        /* CSS grid makes the lesson cards line up and wrap on smaller screens. */
+        .lessons-page {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+            gap: 18px;
+        }
+
+        .lessons-page > h1,
+        .lessons-page > .sort-controls,
+        .lessons-page > [role="alert"],
+        .lessons-page > p { grid-column: 1 / -1; }
+
+        main > section {
+            display: flex;
+            min-width: 0;
+            padding: 20px;
+            flex-direction: column;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: var(--card);
+            box-shadow: 0 12px 30px rgb(31 50 91 / 7%);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        main > section:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 36px rgb(31 50 91 / 12%);
+        }
+
+        main > section h2 { padding-bottom: 12px; border-bottom: 1px solid #edf0f6; }
+        main > section p { margin: 5px 0; font-size: 0.96rem; }
+
+        main > section img {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            height: auto;
+            margin: 14px 0 16px;
+            padding: 12px;
+            object-fit: contain;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #f4f7ff, #f7f4ff);
+        }
+
+        main > section p:last-of-type { margin-top: auto; padding-top: 16px; }
+        main > section button { width: 100%; }
+        hr { display: none; }
+
+        label { font-weight: 700; }
+        #customer-name, #customer-phone { display: block; width: 100%; margin: 8px 0 0; }
+        .checkout-page > div { max-width: 620px; padding: 22px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+
+        [role="alert"] {
+            padding: 13px 16px;
+            border: 1px solid #ffd0d2;
+            border-radius: 10px;
+            color: #8d1d22;
+            background: #fff0f0;
+        }
+
+        @media (max-width: 620px) {
+            #app { width: calc(100% - 28px); padding-top: 18px; }
+            .app-actions { margin-bottom: 22px; }
+            .lessons-page { gap: 14px; }
+            .sort-controls { align-items: stretch; }
+            .sort-controls label { margin-left: 0; }
+            .sort-controls select { flex: 1; min-width: 120px; }
+            .password-rules { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <main v-if="!isLoggedIn" class="auth-page">
+            <section class="auth-card">
+                <p class="auth-kicker">AFTER SCHOOL CLUBS</p>
+                <h1>{{ authMode === 'register' ? 'Create your account' : 'Welcome back' }}</h1>
+                <p class="auth-intro">{{ authMode === 'register' ? 'Create an account to browse lessons and book a place.' : 'Log in to continue to the lessons.' }}</p>
+                <p v-if="authError" role="alert">{{ authError }}</p>
+                <form @submit.prevent="submitAuth">
+                    <label v-if="authMode === 'register'" for="account-name">Full name</label>
+                    <input v-if="authMode === 'register'" id="account-name" v-model="authForm.name" type="text" autocomplete="name" placeholder="Letters and spaces only" pattern="[A-Za-z ]+" title="Use letters and spaces only" required>
+                    <label for="account-email">Email address</label>
+                    <input id="account-email" v-model="authForm.email" type="email" autocomplete="email" placeholder="you@example.com" required>
+                    <label v-if="authMode === 'register'" for="account-phone">Phone number</label>
+                    <div v-if="authMode === 'register'" class="phone-fields">
+                        <select v-model="countryCode" aria-label="Country calling code" title="Scroll to choose your country or territory">
+                            <option v-for="country in countryCodes" :key="country[0]" :value="country[1]">
+                                {{ country[0] }} ({{ country[1] }})
+                            </option>
+                        </select>
+                        <input id="account-phone" v-model="authForm.telephone" type="tel" autocomplete="tel-national" inputmode="numeric" :pattern="'[0-9]{5,' + (16 - countryCode.length) + '}'" placeholder="Phone digits only" title="Enter 5 or more digits, without the country code" required>
+                    </div>
+                    <label for="account-password">Password</label>
+                    <div class="password-field">
+                        <input id="account-password" v-model="authForm.password" :type="showPassword ? 'text' : 'password'" :autocomplete="authMode === 'register' ? 'new-password' : 'current-password'" placeholder="Enter your password" required>
+                        <button class="reveal-button" type="button" @click="showPassword = !showPassword" :aria-pressed="showPassword">
+                            {{ showPassword ? 'Hide' : 'Show' }}
+                        </button>
+                    </div>
+                    <ul v-if="authMode === 'register'" class="password-rules" aria-label="Password requirements">
+                        <li :class="{ met: authForm.password.length >= 8 }">At least 8 characters</li>
+                        <li :class="{ met: /[A-Z]/.test(authForm.password) }">One uppercase letter</li>
+                        <li :class="{ met: /[a-z]/.test(authForm.password) }">One lowercase letter</li>
+                        <li :class="{ met: /[0-9]/.test(authForm.password) }">One number</li>
+                        <li :class="{ met: /[^A-Za-z0-9]/.test(authForm.password) }">One special character</li>
+                    </ul>
+                    <template v-if="authMode === 'register'">
+                        <label for="account-password-confirm">Confirm password</label>
+                        <input id="account-password-confirm" v-model="authForm.passwordConfirm" :type="showPassword ? 'text' : 'password'" autocomplete="new-password" placeholder="Enter the password again" required>
+                    </template>
+                    <button class="auth-submit" type="submit" :disabled="authLoading">
+                        {{ authLoading ? 'Please wait…' : (authMode === 'register' ? 'Create account' : 'Log in') }}
+                    </button>
+                </form>
+                <p class="auth-switch">
+                    {{ authMode === 'register' ? 'Already have an account?' : 'New here?' }}
+                    <button type="button" @click="switchAuthMode">
+                        {{ authMode === 'register' ? 'Log in' : 'Create an account' }}
+                    </button>
+                </p>
+            </section>
+        </main>
+
+        <!-- This button opens the cart. It is disabled until a lesson is added. -->
+        <div v-if="isLoggedIn" class="app-actions">
+            <button class="cart-button" @click="toggleCart" :disabled="numberOfItems === 0 && !displayCart">
+                {{ displayCart ? 'Back to lessons' : 'Shopping Cart' }} ({{ numberOfItems }})
+            </button>
+            <button class="logout-button" @click="logout">Log out</button>
+        </div>
+
+        <!-- Show all lessons on the main page. v-for repeats this section for each lesson. -->
+        <main v-if="isLoggedIn && !displayCart" class="lessons-page">
+            <h1>After-School Lessons</h1>
+            <p v-if="loadingLessons">Loading lessons…</p>
+            <p v-if="lessonsError" role="alert">{{ lessonsError }}</p>
+            <!-- These controls choose the field and direction used by sortedLessons. -->
+            <div class="sort-controls">
+                <label for="lesson-search">Search lessons:</label>
+                <input id="lesson-search" v-model="searchTerm" @input="searchLessons" type="search" placeholder="Subject, location, price or spaces">
+                <label for="teacher-filter">Teacher:</label>
+                <select id="teacher-filter" v-model="selectedTeacherId">
+                    <option value="">All teachers</option>
+                    <option v-for="teacher in teachers" :key="teacher.id" :value="teacher.id">
+                        {{ teacher.firstName }} {{ teacher.lastName }}
+                    </option>
+                </select>
+                <label for="sort-type">Sort by:</label>
+                <select id="sort-type" v-model="sortType">
+                    <option value="subject">Subject</option>
+                    <option value="location">Location</option>
+                    <option value="price">Price</option>
+                    <option value="availability">Availability</option>
+                </select>
+                <label for="sort-order">Order:</label>
+                <select id="sort-order" v-model="sortAscending">
+                    <option :value="true">Ascending</option>
+                    <option :value="false">Descending</option>
+                </select>
+            </div>
+            <p v-if="!loadingLessons && sortedLessons.length === 0">No matching lessons found.</p>
+            <section v-for="lesson in sortedLessons" :key="lesson.id">
+                <h2>{{ lesson.subject }}</h2>
+                <!-- Teacher and schedule make each lesson listing more informative. -->
+                <p><strong>Teacher:</strong> {{ lesson.teacher }}</p>
+                <p><strong>Location:</strong> {{ lesson.location }}</p>
+                <p><strong>Schedule:</strong> {{ lesson.schedule }}</p>
+                <p><strong>Price:</strong> £{{ lesson.price }}</p>
+                <p><strong>Spaces available:</strong> {{ lesson.availability }}</p>
+                <img :src="lesson.image" :alt="lesson.imageAlt">
+                <!-- Send this lesson to addToCart when clicked; disable when no spaces remain. -->
+                <p>
+                    <button @click="addToCart(lesson)" :disabled="!canAddToCart(lesson)">
+                        Add to Cart
+                    </button>
+                </p>
+                <hr>
+            </section>
+        </main>
+
+        <!-- v-else shows the cart and checkout form when displayCart is true. -->
+        <main v-else-if="isLoggedIn" class="checkout-page">
+            <h1>Checkout</h1>
+            <p v-if="orderConfirmed">Your order has been confirmed. Thank you, {{ order.name }}!</p>
+
+            <!-- Show a lesson here only when at least one copy is in the cart. -->
+            <template v-for="lesson in lessons" :key="lesson.id">
+                <section v-if="lessonCount(lesson.id) > 0">
+                    <h2>{{ lesson.subject }}</h2>
+                    <p>Quantity: {{ lessonCount(lesson.id) }}</p>
+                    <p>Subtotal: £{{ lesson.price * lessonCount(lesson.id) }}</p>
+                    <!-- Remove one copy and return its space to the lesson. -->
+                    <button @click="removeFromCart(lesson)">Remove one</button>
+                </section>
+            </template>
+
+            <p v-if="numberOfItems === 0 && !orderConfirmed">Your cart is empty.</p>
+            <p v-if="numberOfItems > 0"><strong>Total items:</strong> {{ numberOfItems }}</p>
+
+            <div v-if="numberOfItems > 0">
+                <h2>Your details</h2>
+                <!-- v-model keeps these input values in sync with the order data below. -->
+                <p>
+                    <label for="customer-name">Name:</label>
+                    <input id="customer-name" v-model="order.name" type="text" pattern="[A-Za-z]+" title="Use letters only, with no spaces" required>
+                </p>
+                <p>
+                    <label for="customer-phone">Phone number:</label>
+                    <input id="customer-phone" v-model="order.telephone" type="tel" pattern="[0-9]+" title="Use digits only" required>
+                </p>
+                <!-- Enabled only after both name and phone number have been entered. -->
+                <button @click="checkout" :disabled="!canCheckout">Confirm order</button>
+            </div>
+        </main>
+    </div>
+
+    <script type="module">
+        const { createApp } = Vue
+
+        const myApp = createApp({
+            data() {
+                return {
+                    // Account forms and access token returned by the backend.
+                    isLoggedIn: false,
+                    authMode: 'register',
+                    authLoading: false,
+                    authError: '',
+                    showPassword: false,
+                    countryCode: '+230',
+                    // Alphabetical country and territory calling-code list for the scrollable selector.
+                    countryCodes: [
+                        ['Afghanistan', '+93'], ['Albania', '+355'], ['Åland Islands', '+358'], ['Algeria', '+213'], ['American Samoa', '+1'],
+                        ['Andorra', '+376'], ['Angola', '+244'], ['Anguilla', '+1'], ['Antarctica', '+672'], ['Antigua and Barbuda', '+1'],
+                        ['Argentina', '+54'], ['Armenia', '+374'], ['Aruba', '+297'], ['Ascension Island', '+247'], ['Australia', '+61'],
+                        ['Austria', '+43'], ['Azerbaijan', '+994'], ['Bahamas', '+1'], ['Bahrain', '+973'],
+                        ['Bangladesh', '+880'], ['Barbados', '+1'], ['Belarus', '+375'], ['Belgium', '+32'],
+                        ['Belize', '+501'], ['Benin', '+229'], ['Bermuda', '+1'], ['Bhutan', '+975'],
+                        ['Bolivia', '+591'], ['Bosnia and Herzegovina', '+387'], ['Botswana', '+267'], ['Brazil', '+55'],
+                        ['Bouvet Island', '+47'], ['British Indian Ocean Territory', '+246'], ['British Virgin Islands', '+1'], ['Brunei', '+673'], ['Bulgaria', '+359'],
+                        ['Burkina Faso', '+226'], ['Burundi', '+257'], ['Cambodia', '+855'], ['Cameroon', '+237'],
+                        ['Canada', '+1'], ['Cape Verde', '+238'], ['Caribbean Netherlands', '+599'], ['Cayman Islands', '+1'], ['Central African Republic', '+236'],
+                        ['Chad', '+235'], ['Chile', '+56'], ['China', '+86'], ['Christmas Island', '+61'],
+                        ['Cocos (Keeling) Islands', '+61'], ['Colombia', '+57'], ['Comoros', '+269'], ['Congo (Republic)', '+242'],
+                        ['Congo (Democratic Republic)', '+243'], ['Cook Islands', '+682'], ['Costa Rica', '+506'], ['Croatia', '+385'],
+                        ['Cuba', '+53'], ['Curaçao', '+599'], ['Cyprus', '+357'], ['Czechia', '+420'], ['Côte d’Ivoire', '+225'],
+                        ['Denmark', '+45'], ['Diego Garcia', '+246'], ['Djibouti', '+253'], ['Dominica', '+1'], ['Dominican Republic', '+1'],
+                        ['Ecuador', '+593'], ['Egypt', '+20'], ['El Salvador', '+503'], ['Equatorial Guinea', '+240'],
+                        ['Eritrea', '+291'], ['Estonia', '+372'], ['Eswatini', '+268'], ['Ethiopia', '+251'],
+                        ['Falkland Islands', '+500'], ['Faroe Islands', '+298'], ['Fiji', '+679'], ['Finland', '+358'],
+                        ['France', '+33'], ['French Guiana', '+594'], ['French Polynesia', '+689'], ['Gabon', '+241'],
+                        ['Gambia', '+220'], ['Georgia', '+995'], ['Germany', '+49'], ['Ghana', '+233'],
+                        ['Gibraltar', '+350'], ['Greece', '+30'], ['Greenland', '+299'], ['Grenada', '+1'],
+                        ['Guadeloupe', '+590'], ['Guam', '+1'], ['Guatemala', '+502'], ['Guernsey', '+44'],
+                        ['Guinea', '+224'], ['Guinea-Bissau', '+245'], ['Guyana', '+592'], ['Haiti', '+509'], ['Heard Island and McDonald Islands', '+672'],
+                        ['Honduras', '+504'], ['Hong Kong', '+852'], ['Hungary', '+36'], ['Iceland', '+354'],
+                        ['India', '+91'], ['Indonesia', '+62'], ['Iran', '+98'], ['Iraq', '+964'],
+                        ['Ireland', '+353'], ['Isle of Man', '+44'], ['Israel', '+972'], ['Italy', '+39'],
+                        ['Jamaica', '+1'], ['Japan', '+81'], ['Jersey', '+44'], ['Jordan', '+962'],
+                        ['Kazakhstan', '+7'], ['Kenya', '+254'], ['Kiribati', '+686'], ['Kosovo', '+383'],
+                        ['Kuwait', '+965'], ['Kyrgyzstan', '+996'], ['Laos', '+856'], ['Latvia', '+371'],
+                        ['Lebanon', '+961'], ['Lesotho', '+266'], ['Liberia', '+231'], ['Libya', '+218'],
+                        ['Liechtenstein', '+423'], ['Lithuania', '+370'], ['Luxembourg', '+352'], ['Macao', '+853'],
+                        ['Madagascar', '+261'], ['Malawi', '+265'], ['Malaysia', '+60'], ['Maldives', '+960'],
+                        ['Mali', '+223'], ['Malta', '+356'], ['Marshall Islands', '+692'], ['Martinique', '+596'],
+                        ['Mauritania', '+222'], ['Mauritius', '+230'], ['Mayotte', '+262'], ['Mexico', '+52'],
+                        ['Micronesia', '+691'], ['Moldova', '+373'], ['Monaco', '+377'], ['Mongolia', '+976'],
+                        ['Montenegro', '+382'], ['Montserrat', '+1'], ['Morocco', '+212'], ['Mozambique', '+258'],
+                        ['Myanmar', '+95'], ['Namibia', '+264'], ['Nauru', '+674'], ['Nepal', '+977'],
+                        ['Netherlands', '+31'], ['New Caledonia', '+687'], ['New Zealand', '+64'], ['Nicaragua', '+505'],
+                        ['Niger', '+227'], ['Nigeria', '+234'], ['Niue', '+683'], ['Norfolk Island', '+672'],
+                        ['North Korea', '+850'], ['North Macedonia', '+389'], ['Northern Mariana Islands', '+1'], ['Norway', '+47'],
+                        ['Oman', '+968'], ['Pakistan', '+92'], ['Palau', '+680'], ['Palestine', '+970'],
+                        ['Panama', '+507'], ['Papua New Guinea', '+675'], ['Paraguay', '+595'], ['Peru', '+51'],
+                        ['Philippines', '+63'], ['Pitcairn Islands', '+64'], ['Poland', '+48'], ['Portugal', '+351'],
+                        ['Puerto Rico', '+1'], ['Qatar', '+974'], ['Réunion', '+262'], ['Romania', '+40'],
+                        ['Russia', '+7'], ['Rwanda', '+250'], ['Saint Barthélemy', '+590'], ['Saint Helena', '+290'],
+                        ['Saint Kitts and Nevis', '+1'], ['Saint Lucia', '+1'], ['Saint Martin', '+590'], ['Saint Pierre and Miquelon', '+508'],
+                        ['Saint Vincent and the Grenadines', '+1'], ['Samoa', '+685'], ['San Marino', '+378'], ['São Tomé and Príncipe', '+239'],
+                        ['Saudi Arabia', '+966'], ['Senegal', '+221'], ['Serbia', '+381'], ['Seychelles', '+248'],
+                        ['Sierra Leone', '+232'], ['Singapore', '+65'], ['Sint Maarten', '+1'], ['Slovakia', '+421'],
+                        ['Slovenia', '+386'], ['Solomon Islands', '+677'], ['Somalia', '+252'], ['South Africa', '+27'],
+                        ['South Georgia and the South Sandwich Islands', '+500'], ['South Korea', '+82'], ['South Sudan', '+211'], ['Spain', '+34'], ['Sri Lanka', '+94'],
+                        ['Sudan', '+249'], ['Suriname', '+597'], ['Svalbard and Jan Mayen', '+47'], ['Sweden', '+46'],
+                        ['Switzerland', '+41'], ['Syria', '+963'], ['Taiwan', '+886'], ['Tajikistan', '+992'],
+                        ['Tanzania', '+255'], ['Thailand', '+66'], ['Timor-Leste', '+670'], ['Togo', '+228'],
+                        ['Tokelau', '+690'], ['Tonga', '+676'], ['Trinidad and Tobago', '+1'], ['Tunisia', '+216'],
+                        ['Türkiye', '+90'], ['Turkmenistan', '+993'], ['Turks and Caicos Islands', '+1'], ['Tuvalu', '+688'],
+                        ['Uganda', '+256'], ['Ukraine', '+380'], ['United Arab Emirates', '+971'], ['United Kingdom', '+44'],
+                        ['United States', '+1'], ['U.S. Minor Outlying Islands', '+1'], ['Uruguay', '+598'], ['Uzbekistan', '+998'], ['U.S. Virgin Islands', '+1'], ['Vanuatu', '+678'],
+                        ['Vatican City', '+39'], ['Venezuela', '+58'], ['Vietnam', '+84'], ['Wallis and Futuna', '+681'],
+                        ['Western Sahara', '+212'], ['Yemen', '+967'], ['Zambia', '+260'], ['Zimbabwe', '+263']
+                    ],
+                    authToken: '',
+                    currentUser: null,
+                    authForm: { name: '', email: '', telephone: '', password: '', passwordConfirm: '' },
+                    // Lesson information displayed by the v-for loop above.
+                    lessons: [],
+                    teachers: [],
+                    searchTerm: '',
+                    searchResults: [],
+                    selectedTeacherId: '',
+                    loadingLessons: true,
+                    lessonsError: "",
+                    // The chosen field and direction drive the sorted lesson list.
+                    sortType: "subject",
+                    sortAscending: true,
+                    // The cart stores lesson IDs. Repeated IDs mean multiple spaces booked.
+                    cart: [],
+                    // Controls whether the lesson list or checkout page is visible.
+                    displayCart: false,
+                    // v-model writes the customer's form entries into this object.
+                    order: {
+                        name: "",
+                        telephone: ""
+                    },
+                    // Turns true after a valid order is confirmed.
+                    orderConfirmed: false
+                }
+            },
+            computed: {
+                // The cart button displays this count; it updates when cart changes.
+                numberOfItems() {
+                    return this.cart.length
+                },
+                // The customer must enter both fields before confirming an order.
+                canCheckout() {
+                    return /^[A-Za-z]+$/.test(this.order.name.trim()) && /^[0-9]+$/.test(this.order.telephone.trim())
+                },
+                // Search results come from the backend; teacher selection narrows those results.
+                filteredLessons() {
+                    const source = this.searchTerm.trim() ? this.searchResults : this.lessons
+                    const teacher = this.teachers.find(item => String(item.id) === String(this.selectedTeacherId))
+                    if (!teacher) return source
+                    return source.filter(lesson => teacher.lessonIds.includes(lesson.id))
+                },
+                // Sort a copy so changing the display order does not reorder the source data.
+                sortedLessons() {
+                    const direction = this.sortAscending ? 1 : -1
+                    return [...this.filteredLessons].sort((first, second) => {
+                        const firstValue = first[this.sortType]
+                        const secondValue = second[this.sortType]
+                        if (typeof firstValue === "string") {
+                            return firstValue.localeCompare(secondValue) * direction
+                        }
+                        return (firstValue - secondValue) * direction
+                    })
+                }
+            },
+            methods: {
+                switchAuthMode() {
+                    this.authMode = this.authMode === 'register' ? 'login' : 'register'
+                    this.authError = ''
+                    this.authForm.password = ''
+                    this.authForm.passwordConfirm = ''
+                    this.showPassword = false
+                },
+                async submitAuth() {
+                    this.authLoading = true
+                    this.authError = ''
+                    const isRegistering = this.authMode === 'register'
+                    try {
+                        if (isRegistering && !/^[A-Za-z ]+$/.test(this.authForm.name.trim())) {
+                            throw new Error('Name can contain letters and spaces only.')
+                        }
+                        if (isRegistering && !/^[0-9]{5,14}$/.test(this.authForm.telephone)) {
+                            throw new Error('Enter 5 to 14 phone digits, without the country code.')
+                        }
+                        if (isRegistering && !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/.test(this.authForm.password)) {
+                            throw new Error('Password must have 8 characters, uppercase and lowercase letters, a number, and a special character.')
+                        }
+                        if (isRegistering && this.authForm.password !== this.authForm.passwordConfirm) {
+                            throw new Error('The password confirmation does not match.')
+                        }
+                        const authDetails = isRegistering
+                            ? { ...this.authForm, telephone: `${this.countryCode}${this.authForm.telephone}` }
+                            : { email: this.authForm.email, password: this.authForm.password }
+                        const response = await fetch(`http://localhost:3000/${isRegistering ? 'register' : 'login'}`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(authDetails)
+                        })
+                        const result = await response.json()
+                        if (!response.ok) throw new Error(result.error || 'Could not sign in.')
+                        this.authToken = result.token
+                        this.currentUser = result.user
+                        this.order.name = result.user.name
+                        this.order.telephone = result.user.telephone
+                        this.isLoggedIn = true
+                        await this.fetchLessons()
+                    } catch (error) {
+                        this.authError = error.message === 'Failed to fetch'
+                            ? 'Could not reach the backend. Make sure the server is running.'
+                            : error.message
+                    } finally {
+                        this.authLoading = false
+                    }
+                },
+                async fetchLessons() {
+                    try {
+                        const response = await fetch('http://localhost:3000/lessons')
+                        if (!response.ok) throw new Error(`Server returned ${response.status}`)
+                        this.lessons = await response.json()
+                        this.lessons.forEach(lesson => {
+                            lesson.image = `http://localhost:3000${lesson.image}`
+                        })
+                        await this.fetchTeachers()
+                    } catch (error) {
+                        this.lessonsError = 'Could not load lessons. Make sure the backend server is running.'
+                        console.error('Unable to fetch lessons:', error)
+                    } finally {
+                        this.loadingLessons = false
+                    }
+                },
+                async fetchTeachers() {
+                    const response = await fetch('http://localhost:3000/teachers')
+                    if (!response.ok) throw new Error(`Teacher request returned ${response.status}`)
+                    this.teachers = await response.json()
+                },
+                async searchLessons() {
+                    const term = this.searchTerm.trim()
+                    if (!term) {
+                        this.searchResults = []
+                        return
+                    }
+                    try {
+                        const response = await fetch(`http://localhost:3000/search?q=${encodeURIComponent(term)}`)
+                        if (!response.ok) throw new Error(`Search request returned ${response.status}`)
+                        this.searchResults = await response.json()
+                        this.searchResults.forEach(lesson => {
+                            if (!lesson.image.startsWith('http')) lesson.image = `http://localhost:3000${lesson.image}`
+                        })
+                    } catch (error) {
+                        console.error('Unable to search lessons:', error)
+                    }
+                },
+                async logout() {
+                    try {
+                        await fetch('http://localhost:3000/logout', {
+                            method: 'POST',
+                            headers: { Authorization: `Bearer ${this.authToken}` }
+                        })
+                    } catch (error) {
+                        console.error('Could not notify the backend about logout:', error)
+                    }
+                    this.isLoggedIn = false
+                    this.authToken = ''
+                    this.currentUser = null
+                    this.authForm.password = ''
+                    this.displayCart = false
+                    this.cart = []
+                },
+                // A lesson can be added while it still has available spaces.
+                canAddToCart(lesson) {
+                    return lesson.availability > 0
+                },
+                // Add the lesson ID to the cart and reserve one space.
+                addToCart(lesson) {
+                    if (this.canAddToCart(lesson)) {
+                        this.cart.push(lesson.id)
+                        lesson.availability -= 1
+                        this.orderConfirmed = false
+                    }
+                },
+                // Count how many copies of this lesson ID are in the cart.
+                lessonCount(lessonId) {
+                    return this.cart.filter(id => id === lessonId).length
+                },
+                // Remove one matching ID and release its reserved space.
+                removeFromCart(lesson) {
+                    const cartIndex = this.cart.indexOf(lesson.id)
+                    if (cartIndex !== -1) {
+                        this.cart.splice(cartIndex, 1)
+                        lesson.availability += 1
+                    }
+                },
+                // Switch between the lesson list and the cart/checkout page.
+                toggleCart() {
+                    this.displayCart = !this.displayCart
+                },
+                // Send the order, including the selected lesson IDs, to the backend.
+                async checkout() {
+                    if (this.canCheckout && this.numberOfItems > 0) {
+                        try {
+                            const response = await fetch('http://localhost:3000/orders', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json'
+                                },
+                                body: JSON.stringify({
+                                    name: this.order.name.trim(),
+                                    telephone: this.order.telephone.trim(),
+                                    lessonIds: [...this.cart]
+                                })
+                            })
+                            if (!response.ok) throw new Error(`Server returned ${response.status}`)
+                            // Persist each lesson with an explicit PUT update after the order is accepted.
+                            const changedCounts = [...new Set(this.cart)].map(id => ({ id, count: this.lessonCount(id) }))
+                            for (const item of changedCounts) {
+                                const lesson = this.lessons.find(entry => entry.id === item.id)
+                                const updateResponse = await fetch(`http://localhost:3000/lessons/${item.id}`, {
+                                    method: 'PUT',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ availability: lesson.availability })
+                                })
+                                if (!updateResponse.ok) throw new Error(`Lesson update failed: ${updateResponse.status}`)
+                            }
+                            this.cart = []
+                            this.orderConfirmed = true
+                        } catch (error) {
+                            console.error('Unable to submit order:', error)
+                            alert('The order could not be submitted. Make sure the backend server is running and try again.')
+                        }
+                    }
+                }
+            }
+        })
+
+        myApp.mount('#app')
+    </script>
+</body>
+</html>
