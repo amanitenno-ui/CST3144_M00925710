@@ -1,0 +1,133 @@
+{
+  "info": {
+    "_postman_id": "e3ee24c0-2b65-4c40-a414-3144c0000001",
+    "name": "CST3144 After-School Lessons API",
+    "description": "Coursework API requests for the Render Express server. GET requests are read-only. POST /orders writes a persistent order to Atlas. PUT /lessons/:id changes lesson data; review the selected lesson and values before sending either write request.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://cst3144-m00925710.onrender.com", "type": "string" },
+    { "key": "lessonId", "value": "1001", "type": "string" },
+    { "key": "demoName", "value": "Coursework Demo", "type": "string" },
+    { "key": "demoTelephone", "value": "2301234567", "type": "string" },
+    { "key": "availabilityAfterDemoOrder", "value": "4", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "GET - All lessons",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/lessons",
+        "description": "Read-only. Returns every lesson document from Atlas."
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": ["pm.test('Returns HTTP 200', () => pm.response.to.have.status(200));", "pm.test('Returns a JSON array', () => pm.expect(pm.response.json()).to.be.an('array'));", "pm.test('Includes at least 10 lessons', () => pm.expect(pm.response.json().length).to.be.at.least(10));"]
+        }
+      }]
+    },
+    {
+      "name": "GET - Teachers",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/teachers",
+        "description": "Read-only. Returns teacher names and their linked lesson IDs."
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": ["pm.test('Returns HTTP 200', () => pm.response.to.have.status(200));", "pm.test('Returns a JSON array', () => pm.expect(pm.response.json()).to.be.an('array'));", "pm.test('Includes teacher records', () => pm.expect(pm.response.json().length).to.be.greaterThan(0));"]
+        }
+      }]
+    },
+    {
+      "name": "GET - Search lessons",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/search?q=Daniel",
+        "description": "Read-only. Example search across lesson fields including teacher name, location, subject, schedule, price, availability, and ID."
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": ["pm.test('Returns HTTP 200', () => pm.response.to.have.status(200));", "pm.test('Returns a JSON array', () => pm.expect(pm.response.json()).to.be.an('array'));", "pm.test('Search finds Daniel Roberts', () => pm.expect(pm.response.json().some(lesson => lesson.teacher.includes('Daniel'))).to.equal(true));"]
+        }
+      }]
+    },
+    {
+      "name": "GET - Existing lesson image",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/images/art.svg",
+        "description": "Read-only. Confirms the static image middleware serves an existing lesson image."
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": ["pm.test('Returns HTTP 200', () => pm.response.to.have.status(200));"] }
+      }]
+    },
+    {
+      "name": "GET - Missing image (expect 404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/images/missing-for-test.svg",
+        "description": "Read-only. Confirms the static image middleware returns a JSON 404 for a missing image."
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": ["pm.test('Returns HTTP 404', () => pm.response.to.have.status(404));", "pm.test('Returns a JSON error', () => pm.expect(pm.response.json()).to.have.property('error'));"] }
+      }]
+    },
+    {
+      "name": "POST - Save demo order (writes to Atlas)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"{{demoName}}\",\n  \"telephone\": \"{{demoTelephone}}\",\n  \"lessonIds\": [{{lessonId}}]\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/orders",
+        "description": "WRITE: inserts a persistent order in Atlas. Run only when you are ready to add a demo order. The example lesson currently has 5 spaces; the paired PUT request is set to 4 for one booked space. Do not repeat the POST without checking the current stock and orders collection."
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": ["pm.test('Saves order with HTTP 201', () => pm.response.to.have.status(201));", "pm.test('Confirms order was acknowledged', () => pm.expect(pm.response.json().acknowledged).to.equal(true));"]
+        }
+      }]
+    },
+    {
+      "name": "PUT - Update lesson spaces (writes to Atlas)",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"availability\": {{availabilityAfterDemoOrder}}\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/lessons/{{lessonId}}",
+        "description": "WRITE: updates lesson availability in Atlas. For the example POST above, the requested value is 4. Check the live value first and change the collection variable if necessary. This route can update any supplied lesson field."
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": ["pm.test('Updates lesson with HTTP 200', () => pm.response.to.have.status(200));", "pm.test('Returns the updated lesson', () => pm.expect(pm.response.json().lesson).to.have.property('availability')); "]
+        }
+      }]
+    }
+  ]
+}
