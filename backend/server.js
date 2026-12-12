@@ -6,6 +6,7 @@ const crypto = require('crypto')
 const { MongoClient } = require('mongodb')
 require('dotenv').config({ path: path.join(__dirname, 'config.env') })
 
+// App configuration and the Atlas collections used by the API routes.
 const app = express()
 const PORT = process.env.PORT || 3000
 const usersFile = path.join(__dirname, 'users.json')
@@ -15,6 +16,7 @@ let lessonsCollection
 let ordersCollection
 let teachersCollection
 
+// Local account storage and session helpers.
 function loadUsers() {
     if (!fs.existsSync(usersFile)) return []
     try {
@@ -47,17 +49,16 @@ function requireLogin(request, response, next) {
     next()
 }
 
-// Log each incoming request before it reaches a route.
+// Middleware: log each request, allow the hosted front end, and parse JSON bodies.
 app.use((request, response, next) => {
     console.log(`${new Date().toISOString()} ${request.method} ${request.originalUrl}`)
     next()
 })
 
-// The coursework frontend may be opened locally or hosted on GitHub Pages.
 app.use(cors())
 app.use(express.json())
 
-// Account details are stored in users.json; passwords are saved as salted hashes.
+// Account routes: register and log in with salted password hashes, then end sessions.
 app.post('/register', (request, response) => {
     const { name, email, telephone, password } = request.body || {}
     if (![name, email, telephone, password].every(value => typeof value === 'string' && value.trim())) {
@@ -121,7 +122,7 @@ app.post('/logout', requireLogin, (request, response) => {
     response.json({ message: 'Logged out.' })
 })
 
-// Search runs on the server across lesson details, then sends matches to the front end as JSON.
+// Lesson routes: search across lesson fields and return teacher or lesson records.
 app.get('/search', async (request, response) => {
     const normalize = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
     const term = normalize(request.query.q || '').trim()
@@ -139,7 +140,6 @@ app.get('/search', async (request, response) => {
     }
 })
 
-// Teacher records link a named teacher to one or more lesson IDs.
 app.get('/teachers', async (request, response) => {
     try {
         response.json(await teachersCollection.find({}).toArray())
@@ -159,7 +159,7 @@ app.get('/lessons', async (request, response) => {
     }
 })
 
-// PUT accepts any lesson fields so the front end can persist the new availability.
+// Update a lesson by ID. MongoDB's $set can persist any supplied lesson fields.
 app.put('/lessons/:id', async (request, response) => {
     const id = Number(request.params.id)
     const updates = request.body || {}
@@ -167,7 +167,6 @@ app.put('/lessons/:id', async (request, response) => {
     if (!Number.isInteger(id)) return response.status(400).json({ error: 'Lesson ID must be a number.' })
     if (Object.keys(updates).length === 0) return response.status(400).json({ error: 'Provide at least one lesson field to update.' })
     try {
-        // $set lets this route update availability or another supplied lesson field.
         const result = await lessonsCollection.updateOne({ id }, { $set: updates })
         if (result.matchedCount === 0) return response.status(404).json({ error: 'Lesson not found.' })
         const lesson = await lessonsCollection.findOne({ id })
@@ -178,6 +177,7 @@ app.put('/lessons/:id', async (request, response) => {
     }
 })
 
+// Order route: validate the cart, check requested quantities, and save the order.
 app.post('/orders', async (request, response) => {
     const { name, telephone, lessonIds } = request.body || {}
     if (typeof name !== 'string' || typeof telephone !== 'string' || !Array.isArray(lessonIds)) {
@@ -222,14 +222,14 @@ app.post('/orders', async (request, response) => {
     }
 })
 
-// Serve lesson images stored in the backend's images folder.
+// Static lesson images and a JSON response for any unknown route.
 app.use('/images', express.static(path.join(__dirname, 'server-images')))
 
-// Keep this last so all unknown paths return a clear 404 response.
 app.use((request, response) => {
     response.status(404).json({ error: `Not found: ${request.method} ${request.originalUrl}` })
 })
 
+// Connect to Atlas, prepare collections, seed teachers when needed, and start Express.
 async function startServer() {
     try {
         if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI is missing from config.env')
@@ -258,9 +258,10 @@ async function startServer() {
     }
 }
 
-// Keep the server executable in production while allowing routes to be tested with in-memory collections.
+// Start only when run directly; route tests import the app and inject memory collections.
 if (require.main === module) startServer()
 
+// Test helper: use in-memory collections so route tests never write to Atlas.
 function setCollectionsForTests(collections) {
     lessonsCollection = collections.lessons
     ordersCollection = collections.orders

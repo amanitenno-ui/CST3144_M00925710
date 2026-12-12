@@ -6,7 +6,7 @@
     <title>Brightside Learning | After-School Lessons</title>
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
     <style>
-        /* Plain CSS: color variables, grid layout, cards, controls, and responsive breakpoints. */
+        /* Base styles: shared colors, page layout, forms, and reusable controls. */
         :root {
             font-family: Arial, Helvetica, sans-serif;
             color: #18243a;
@@ -141,6 +141,7 @@
 
         button:disabled { color: #8490a4; background: #e4e8ef; cursor: not-allowed; }
 
+        /* Catalogue grid and checkout layout. */
         .sort-controls {
             display: flex;
             flex-wrap: wrap;
@@ -225,6 +226,7 @@
             background: #fff0f0;
         }
 
+        /* Base small-screen adjustments. Later sections refine the dark layout. */
         @media (max-width: 620px) {
             #app { width: calc(100% - 28px); padding-top: 18px; }
             .app-actions { margin-bottom: 22px; }
@@ -235,7 +237,7 @@
             .password-rules { grid-template-columns: 1fr; }
         }
 
-        /* Refined visual layer: clearer hierarchy, calmer surfaces, and more reliable form spacing. */
+        /* Refined light surfaces and the larger two-column account form. */
         :root {
             color: #17263d;
             background: #f5f7fb;
@@ -559,6 +561,7 @@
 </head>
 <body>
     <div id="app">
+        <!-- Account screen: registration and login share the same form. -->
         <main v-if="!isLoggedIn" class="auth-page">
             <section class="auth-card">
                 <p class="auth-kicker">BRIGHTSIDE LEARNING</p>
@@ -610,7 +613,7 @@
             </section>
         </main>
 
-        <!-- This button opens the cart. It is disabled until a lesson is added. -->
+        <!-- Signed-in actions: open the cart or end the current session. -->
         <div v-if="isLoggedIn" class="app-actions">
             <button class="cart-button" @click="toggleCart" :disabled="numberOfItems === 0 && !displayCart">
                 {{ displayCart ? 'Back to lessons' : 'Shopping Cart' }} ({{ numberOfItems }})
@@ -618,7 +621,7 @@
             <button class="logout-button" @click="logout">Log out</button>
         </div>
 
-        <!-- Show all lessons on the main page. v-for repeats this section for each lesson. -->
+        <!-- Lesson catalogue: search, combine filters, sort, and render matching lessons. -->
         <main v-if="isLoggedIn && !displayCart" class="lessons-page">
             <h1>Explore lessons</h1>
             <p v-if="loadingLessons">Loading lessons…</p>
@@ -728,7 +731,7 @@
             </section>
         </main>
 
-        <!-- v-else shows the cart and checkout form when displayCart is true. -->
+        <!-- Cart and checkout: list selected lessons, validate details, then submit. -->
         <main v-else-if="isLoggedIn" class="checkout-page">
             <h1>Checkout</h1>
             <p v-if="orderConfirmed" class="order-success" role="status">Your order has been confirmed. Thank you, {{ order.name }}!</p>
@@ -779,7 +782,7 @@
         import { createTeacherOptions, filterLessons, sortLessons } from './catalog.mjs'
 
         const { createApp } = Vue
-        // Use the local Express server for local development and Render for the hosted site.
+        // Use the local Express API during development and the Render API on GitHub Pages.
         const API_BASE = ['localhost', '127.0.0.1'].includes(window.location.hostname)
             ? 'http://localhost:3000'
             : 'https://cst3144-m00925710.onrender.com'
@@ -787,7 +790,7 @@
         const myApp = createApp({
             data() {
                 return {
-                    // Account forms and access token returned by the backend.
+                    // Account form and session state.
                     isLoggedIn: false,
                     authMode: 'register',
                     authLoading: false,
@@ -858,9 +861,8 @@
                         ['Western Sahara', '+212'], ['Yemen', '+967'], ['Zambia', '+260'], ['Zimbabwe', '+263']
                     ],
                     authToken: '',
-                    currentUser: null,
                     authForm: { name: '', email: '', telephone: '', password: '', passwordConfirm: '' },
-                    // Lesson information displayed by the v-for loop above.
+                    // Catalogue data and active search/filter values.
                     lessons: [],
                     teachers: [],
                     searchTerm: '',
@@ -878,14 +880,12 @@
                     minimumSpaces: 0,
                     loadingLessons: true,
                     lessonsError: "",
-                    // The chosen field and direction drive the sorted lesson list.
+                    // Sort settings are applied after search and filters.
                     sortType: "subject",
                     sortAscending: true,
-                    // The cart stores lesson IDs. Repeated IDs mean multiple spaces booked.
+                    // Cart and checkout state. Repeated IDs represent multiple spaces.
                     cart: [],
-                    // Controls whether the lesson list or checkout page is visible.
                     displayCart: false,
-                    // v-model writes the customer's form entries into this object.
                     order: {
                         name: "",
                         telephone: ""
@@ -897,7 +897,7 @@
                 }
             },
             computed: {
-                // The cart button displays this count; it updates when cart changes.
+                // Derived values for cart totals, validation, filter options, and sorting.
                 numberOfItems() {
                     return this.cart.length
                 },
@@ -957,6 +957,7 @@
                 }
             },
             methods: {
+                // Account actions: switch forms, validate input, and call register/login.
                 switchAuthMode() {
                     this.authMode = this.authMode === 'register' ? 'login' : 'register'
                     this.authError = ''
@@ -981,9 +982,15 @@
                         if (isRegistering && this.authForm.password !== this.authForm.passwordConfirm) {
                             throw new Error('The password confirmation does not match.')
                         }
+                        // Keep password confirmation in the UI; send only fields the API uses.
                         const authDetails = isRegistering
-                            ? { ...this.authForm, telephone: `${this.countryCode}${this.authForm.telephone}` }
-                            : { email: this.authForm.email, password: this.authForm.password }
+                            ? {
+                                name: this.authForm.name.trim(),
+                                email: this.authForm.email.trim(),
+                                telephone: `${this.countryCode}${this.authForm.telephone}`,
+                                password: this.authForm.password
+                            }
+                            : { email: this.authForm.email.trim(), password: this.authForm.password }
                         const response = await fetch(`${API_BASE}/${isRegistering ? 'register' : 'login'}`, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
@@ -992,7 +999,6 @@
                         const result = await response.json()
                         if (!response.ok) throw new Error(result.error || 'Could not sign in.')
                         this.authToken = result.token
-                        this.currentUser = result.user
                         this.order.name = result.user.name
                         // Checkout's coursework validation requires digits, so remove the saved + country-code punctuation.
                         this.order.telephone = String(result.user.telephone || '').replace(/\D/g, '')
@@ -1006,6 +1012,7 @@
                         this.authLoading = false
                     }
                 },
+                // Data actions: load lessons/teachers and run the server-side search.
                 async fetchLessons() {
                     try {
                         const response = await fetch(`${API_BASE}/lessons`)
@@ -1063,6 +1070,7 @@
                         }
                     }, 220)
                 },
+                // Filter actions: reset every control or remove one selected filter.
                 clearFilters() {
                     this.searchTerm = ''
                     this.searchResults = []
@@ -1097,6 +1105,7 @@
                         defaults[key]()
                     }
                 },
+                // Session and cart actions.
                 async logout() {
                     try {
                         await fetch(`${API_BASE}/logout`, {
@@ -1108,7 +1117,6 @@
                     }
                     this.isLoggedIn = false
                     this.authToken = ''
-                    this.currentUser = null
                     this.authForm.password = ''
                     this.displayCart = false
                     this.cart = []
