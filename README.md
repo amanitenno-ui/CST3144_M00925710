@@ -16,11 +16,11 @@ Full-stack coursework project with a Vue front end and an Express/Node.js API.
 3. Serve `frontend/index.html` with Live Server. On localhost it calls `http://localhost:3000`; when hosted, it calls the Render API at `https://cst3144-m00925710.onrender.com`.
 4. To run the backend route checks without writing to Atlas, use `cd backend && npm test`.
 
-The Atlas database should contain `lessons`, `orders`, and `teachers` collections. The backend creates a `users` collection and a unique email index automatically. New account records are stored there with salted password hashes. On startup, the backend inserts the supplied teacher records only if `teachers` is empty.
+The Atlas database should contain `lessons`, `orders`, and `teachers` collections. The backend creates a `users` collection and a unique email index automatically. New account records are stored there with salted password hashes. Bearer sessions are stored as hashes in a `sessions` collection and expire after 30 days. On startup, the backend inserts the supplied teacher records only if `teachers` is empty.
 
 ## Postman
 
-Import `postman/CST3144-After-School.postman_collection.json` and either `CST3144-Local.postman_environment.json` or `CST3144-Render.postman_environment.json`. Select the matching environment to set `baseUrl`; the collection includes GET requests, account registration/login/logout, order submission, and lesson availability updates. Set the `userName`, `userEmail`, `userTelephone`, and `userPassword` collection variables before using the account requests. Registration and order submission write persistent records to Atlas, while `PUT /lessons/:id` changes lesson data. Review the request descriptions before sending writes.
+Import `postman/CST3144-After-School.postman_collection.json` and either `CST3144-Local.postman_environment.json` or `CST3144-Render.postman_environment.json`. Select the matching environment to set `baseUrl`; the collection includes GET requests, account registration/login/logout, order submission, and lesson availability updates. Set the `userName`, `userEmail`, `userTelephone`, and `userPassword` collection variables before using the account requests. Send login and logout using the same selected environment; the login test saves its token to that environment's `authToken`. Registration and order submission write persistent records to Atlas, while `PUT /lessons/:id` changes lesson data. Review the request descriptions before sending writes.
 
 ## Submission links
 

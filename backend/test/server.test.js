@@ -33,6 +33,13 @@ class MemoryCollection {
         this.documents.push({ ...document, _id: insertedId })
         return { insertedId }
     }
+
+    async deleteOne(query) {
+        const index = this.documents.findIndex(document => Object.entries(query).every(([key, value]) => document[key] === value))
+        if (index < 0) return { deletedCount: 0 }
+        this.documents.splice(index, 1)
+        return { deletedCount: 1 }
+    }
 }
 
 let baseUrl
@@ -40,6 +47,7 @@ let server
 let lessons
 let orders
 let users
+let sessions
 
 before(async () => {
     lessons = new MemoryCollection([
@@ -48,11 +56,13 @@ before(async () => {
     ])
     orders = new MemoryCollection()
     users = new MemoryCollection()
+    sessions = new MemoryCollection()
     setCollectionsForTests({
         lessons,
         orders,
         teachers: new MemoryCollection([{ id: 2001, firstName: 'Aisha', lastName: 'Khan', lessonIds: [1001] }]),
-        users
+        users,
+        sessions
     })
     server = app.listen(0)
     await once(server, 'listening')
@@ -124,6 +134,8 @@ test('registration stores hashed user records in the database and login uses the
     assert.equal(users.documents[0].email, 'jane@example.com')
     assert.notEqual(users.documents[0].passwordHash, 'ExamplePass1!')
     assert.equal(users.documents[0].password, undefined)
+    assert.equal(sessions.documents.length, 1)
+    assert.notEqual(sessions.documents[0].tokenHash, registered.token)
 
     const login = await fetch(`${baseUrl}/login`, {
         method: 'POST',
@@ -133,6 +145,7 @@ test('registration stores hashed user records in the database and login uses the
     assert.equal(login.status, 200)
     const loggedIn = await login.json()
     assert.ok(loggedIn.token)
+    assert.equal(sessions.documents.length, 2)
 
     const duplicate = await fetch(`${baseUrl}/register`, {
         method: 'POST',
@@ -146,4 +159,11 @@ test('registration stores hashed user records in the database and login uses the
         headers: { Authorization: `Bearer ${loggedIn.token}` }
     })
     assert.equal(logout.status, 200)
+    assert.equal(sessions.documents.length, 1)
+
+    const loggedOutRequest = await fetch(`${baseUrl}/logout`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${loggedIn.token}` }
+    })
+    assert.equal(loggedOutRequest.status, 401)
 })

@@ -50,11 +50,6 @@
       "key": "userPassword",
       "value": "",
       "type": "string"
-    },
-    {
-      "key": "authToken",
-      "value": "",
-      "type": "string"
     }
   ],
   "item": [
@@ -194,7 +189,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('Creates account with HTTP 201', () => pm.response.to.have.status(201));",
-              "const result = pm.response.json(); pm.expect(result.token).to.be.a('string'); pm.collectionVariables.set('authToken', result.token);",
+              "const result = pm.response.json(); pm.expect(result.token).to.be.a('string'); pm.environment.set('authToken', result.token);",
               "pm.test('Returns safe user details', () => pm.expect(result.user).to.have.property('email'));"
             ]
           }
@@ -230,7 +225,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('Logs in with HTTP 200', () => pm.response.to.have.status(200));",
-              "const result = pm.response.json(); pm.expect(result.token).to.be.a('string'); pm.collectionVariables.set('authToken', result.token);"
+              "const result = pm.response.json(); pm.expect(result.token).to.be.a('string'); pm.environment.set('authToken', result.token);"
             ]
           }
         }
@@ -247,7 +242,7 @@
           }
         ],
         "url": "{{baseUrl}}/logout",
-        "description": "Ends the current in-memory session. First send POST /register or POST /login so authToken is set. No request body is required."
+        "description": "Ends the current session. First send POST /register or POST /login in the same selected environment so its authToken is set. No request body is required."
       },
       "event": [
         {
@@ -256,7 +251,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('Logs out with HTTP 200', () => pm.response.to.have.status(200));",
-              "pm.collectionVariables.unset('authToken');"
+              "pm.environment.unset('authToken');"
             ]
           }
         }

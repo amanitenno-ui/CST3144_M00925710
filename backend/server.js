@@ -10,17 +10,23 @@ require('dotenv').config({ path: path.join(__dirname, 'config.env') })
 const app = express()
 const PORT = process.env.PORT || 3000
 const legacyUsersFile = path.join(__dirname, 'users.json')
-const sessions = new Map()
+const SESSION_DURATION_MS = 30 * 24 * 60 * 60 * 1000
 let mongoClient
 let lessonsCollection
 let ordersCollection
 let teachersCollection
 let usersCollection
+let sessionsCollection
 
-// Account records are stored in Atlas; only active session tokens stay in memory.
-function createSession(user, response) {
+// Store only a hash of each bearer token so sessions survive server restarts safely.
+async function createSession(user, response) {
     const token = crypto.randomBytes(32).toString('hex')
-    sessions.set(token, user.id)
+    const tokenHash = crypto.createHash('sha256').update(token).digest('hex')
+    await sessionsCollection.insertOne({
+        tokenHash,
+        userId: user.id,
+        expiresAt: new Date(Date.now() + SESSION_DURATION_MS)
+    })
     response.json({
         token,
         user: { name: user.name, email: user.email, telephone: user.telephone }
@@ -57,13 +63,19 @@ async function migrateLegacyUsers() {
 }
 
 async function requireLogin(request, response, next) {
-    const token = (request.headers.authorization || '').replace(/^Bearer\s+/i, '')
-    const userId = sessions.get(token)
-    if (!userId) return response.status(401).json({ error: 'Please log in to continue.' })
+    const token = (request.headers.authorization || '').replace(/^Bearer\s+/i, '').trim()
+    if (!token) return response.status(401).json({ error: 'Please log in to continue.' })
+    const tokenHash = crypto.createHash('sha256').update(token).digest('hex')
     try {
-        request.user = await usersCollection.findOne({ id: userId })
+        const session = await sessionsCollection.findOne({ tokenHash })
+        if (!session || new Date(session.expiresAt).getTime() <= Date.now()) {
+            if (session) await sessionsCollection.deleteOne({ tokenHash })
+            return response.status(401).json({ error: 'Please log in to continue.' })
+        }
+        request.sessionTokenHash = tokenHash
+        request.user = await usersCollection.findOne({ id: session.userId })
         if (!request.user) {
-            sessions.delete(token)
+            await sessionsCollection.deleteOne({ tokenHash })
             return response.status(401).json({ error: 'Account not found. Please log in again.' })
         }
         next()
@@ -116,7 +128,7 @@ app.post('/register', async (request, response) => {
     try {
         await usersCollection.insertOne(user)
         response.status(201)
-        createSession(user, response)
+        await createSession(user, response)
     } catch (error) {
         if (error.code === 11000) {
             return response.status(409).json({ error: 'An account with this email already exists. Please log in.' })
@@ -140,17 +152,21 @@ app.post('/login', async (request, response) => {
         if (submittedHash.length !== savedHash.length || !crypto.timingSafeEqual(submittedHash, savedHash)) {
             return response.status(401).json({ error: 'Email or password is incorrect.' })
         }
-        createSession(user, response)
+        await createSession(user, response)
     } catch (error) {
         console.error('Could not log in:', error.message)
         response.status(500).json({ error: 'Could not log in.' })
     }
 })
 
-app.post('/logout', requireLogin, (request, response) => {
-    const token = request.headers.authorization.replace(/^Bearer\s+/i, '')
-    sessions.delete(token)
-    response.json({ message: 'Logged out.' })
+app.post('/logout', requireLogin, async (request, response) => {
+    try {
+        await sessionsCollection.deleteOne({ tokenHash: request.sessionTokenHash })
+        response.json({ message: 'Logged out.' })
+    } catch (error) {
+        console.error('Could not log out:', error.message)
+        response.status(500).json({ error: 'Could not log out.' })
+    }
 })
 
 // Lesson routes: search across lesson fields and return teacher or lesson records.
@@ -271,7 +287,9 @@ async function startServer() {
         ordersCollection = database.collection('orders')
         teachersCollection = database.collection('teachers')
         usersCollection = database.collection('users')
+        sessionsCollection = database.collection('sessions')
         await usersCollection.createIndex({ email: 1 }, { unique: true })
+        await sessionsCollection.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 })
         await migrateLegacyUsers()
         const existingTeacherCount = await teachersCollection.countDocuments()
         if (existingTeacherCount === 0) {
@@ -301,6 +319,7 @@ function setCollectionsForTests(collections) {
     ordersCollection = collections.orders
     teachersCollection = collections.teachers
     usersCollection = collections.users
+    sessionsCollection = collections.sessions
 }
 
 module.exports = { app, setCollectionsForTests }
