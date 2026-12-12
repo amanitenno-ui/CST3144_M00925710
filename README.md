@@ -16,7 +16,7 @@ Full-stack coursework project with a Vue front end and an Express/Node.js API.
 3. Serve `frontend/index.html` with Live Server. On localhost it calls `http://localhost:3000`; when hosted, it calls the Render API at `https://cst3144-m00925710.onrender.com`.
 4. To run the backend route checks without writing to Atlas, use `cd backend && npm test`.
 
-The Atlas database should contain `lessons`, `orders`, and `teachers` collections. On startup, the backend inserts the supplied teacher records only if `teachers` is empty.
+The Atlas database should contain `lessons`, `orders`, and `teachers` collections. The backend creates a `users` collection and a unique email index automatically. New account records are stored there with salted password hashes. On startup, the backend inserts the supplied teacher records only if `teachers` is empty.
 
 ## Submission links
 

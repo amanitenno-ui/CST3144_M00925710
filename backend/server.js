@@ -9,28 +9,15 @@ require('dotenv').config({ path: path.join(__dirname, 'config.env') })
 // App configuration and the Atlas collections used by the API routes.
 const app = express()
 const PORT = process.env.PORT || 3000
-const usersFile = path.join(__dirname, 'users.json')
+const legacyUsersFile = path.join(__dirname, 'users.json')
 const sessions = new Map()
 let mongoClient
 let lessonsCollection
 let ordersCollection
 let teachersCollection
+let usersCollection
 
-// Local account storage and session helpers.
-function loadUsers() {
-    if (!fs.existsSync(usersFile)) return []
-    try {
-        return JSON.parse(fs.readFileSync(usersFile, 'utf8'))
-    } catch (error) {
-        console.error('Could not read users.json:', error.message)
-        return []
-    }
-}
-
-function saveUsers(users) {
-    fs.writeFileSync(usersFile, JSON.stringify(users, null, 2))
-}
-
+// Account records are stored in Atlas; only active session tokens stay in memory.
 function createSession(user, response) {
     const token = crypto.randomBytes(32).toString('hex')
     sessions.set(token, user.id)
@@ -40,13 +27,50 @@ function createSession(user, response) {
     })
 }
 
-function requireLogin(request, response, next) {
+// Preserve accounts created by the previous file-backed version when that file exists.
+async function migrateLegacyUsers() {
+    if (!fs.existsSync(legacyUsersFile)) return
+    try {
+        const legacyUsers = JSON.parse(fs.readFileSync(legacyUsersFile, 'utf8'))
+        if (!Array.isArray(legacyUsers)) throw new Error('users.json must contain an array')
+        let migrated = 0
+        for (const user of legacyUsers) {
+            if (!user.id || !user.email || !user.salt || !user.passwordHash) continue
+            try {
+                await usersCollection.insertOne({
+                    id: user.id,
+                    name: user.name,
+                    email: user.email.trim().toLowerCase(),
+                    telephone: user.telephone,
+                    salt: user.salt,
+                    passwordHash: user.passwordHash
+                })
+                migrated += 1
+            } catch (error) {
+                if (error.code !== 11000) throw error
+            }
+        }
+        if (migrated) console.log(`Migrated ${migrated} account(s) from users.json to Atlas.`)
+    } catch (error) {
+        console.error('Could not migrate users.json:', error.message)
+    }
+}
+
+async function requireLogin(request, response, next) {
     const token = (request.headers.authorization || '').replace(/^Bearer\s+/i, '')
     const userId = sessions.get(token)
     if (!userId) return response.status(401).json({ error: 'Please log in to continue.' })
-    request.user = loadUsers().find(user => user.id === userId)
-    if (!request.user) return response.status(401).json({ error: 'Account not found. Please log in again.' })
-    next()
+    try {
+        request.user = await usersCollection.findOne({ id: userId })
+        if (!request.user) {
+            sessions.delete(token)
+            return response.status(401).json({ error: 'Account not found. Please log in again.' })
+        }
+        next()
+    } catch (error) {
+        console.error('Could not load account:', error.message)
+        response.status(500).json({ error: 'Could not verify account.' })
+    }
 }
 
 // Middleware: log each request, allow the hosted front end, and parse JSON bodies.
@@ -59,7 +83,7 @@ app.use(cors())
 app.use(express.json())
 
 // Account routes: register and log in with salted password hashes, then end sessions.
-app.post('/register', (request, response) => {
+app.post('/register', async (request, response) => {
     const { name, email, telephone, password } = request.body || {}
     if (![name, email, telephone, password].every(value => typeof value === 'string' && value.trim())) {
         return response.status(400).json({ error: 'Name, email, telephone, and password are required.' })
@@ -77,11 +101,7 @@ app.post('/register', (request, response) => {
         return response.status(400).json({ error: 'Password needs 8 characters, uppercase and lowercase letters, a number, and a special character.' })
     }
 
-    const users = loadUsers()
     const normalizedEmail = email.trim().toLowerCase()
-    if (users.some(user => user.email === normalizedEmail)) {
-        return response.status(409).json({ error: 'An account with this email already exists. Please log in.' })
-    }
 
     const salt = crypto.randomBytes(16).toString('hex')
     const passwordHash = crypto.scryptSync(password, salt, 64).toString('hex')
@@ -93,27 +113,38 @@ app.post('/register', (request, response) => {
         salt,
         passwordHash
     }
-    users.push(user)
-    saveUsers(users)
-    response.status(201)
-    createSession(user, response)
+    try {
+        await usersCollection.insertOne(user)
+        response.status(201)
+        createSession(user, response)
+    } catch (error) {
+        if (error.code === 11000) {
+            return response.status(409).json({ error: 'An account with this email already exists. Please log in.' })
+        }
+        console.error('Could not register account:', error.message)
+        response.status(500).json({ error: 'Could not create account.' })
+    }
 })
 
-app.post('/login', (request, response) => {
+app.post('/login', async (request, response) => {
     const { email, password } = request.body || {}
     if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
         return response.status(400).json({ error: 'Email and password are required.' })
     }
 
-    const user = loadUsers().find(account => account.email === email.trim().toLowerCase())
-    if (!user) return response.status(401).json({ error: 'Email or password is incorrect.' })
-    const submittedHash = crypto.scryptSync(password, user.salt, 64)
-    const savedHash = Buffer.from(user.passwordHash, 'hex')
-    if (submittedHash.length !== savedHash.length || !crypto.timingSafeEqual(submittedHash, savedHash)) {
-        return response.status(401).json({ error: 'Email or password is incorrect.' })
+    try {
+        const user = await usersCollection.findOne({ email: email.trim().toLowerCase() })
+        if (!user) return response.status(401).json({ error: 'Email or password is incorrect.' })
+        const submittedHash = crypto.scryptSync(password, user.salt, 64)
+        const savedHash = Buffer.from(user.passwordHash, 'hex')
+        if (submittedHash.length !== savedHash.length || !crypto.timingSafeEqual(submittedHash, savedHash)) {
+            return response.status(401).json({ error: 'Email or password is incorrect.' })
+        }
+        createSession(user, response)
+    } catch (error) {
+        console.error('Could not log in:', error.message)
+        response.status(500).json({ error: 'Could not log in.' })
     }
-
-    createSession(user, response)
 })
 
 app.post('/logout', requireLogin, (request, response) => {
@@ -239,6 +270,9 @@ async function startServer() {
         lessonsCollection = database.collection('lessons')
         ordersCollection = database.collection('orders')
         teachersCollection = database.collection('teachers')
+        usersCollection = database.collection('users')
+        await usersCollection.createIndex({ email: 1 }, { unique: true })
+        await migrateLegacyUsers()
         const existingTeacherCount = await teachersCollection.countDocuments()
         if (existingTeacherCount === 0) {
             const teacherFile = path.join(__dirname, 'data', 'teachers-import.json')
@@ -266,6 +300,7 @@ function setCollectionsForTests(collections) {
     lessonsCollection = collections.lessons
     ordersCollection = collections.orders
     teachersCollection = collections.teachers
+    usersCollection = collections.users
 }
 
 module.exports = { app, setCollectionsForTests }

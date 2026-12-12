@@ -13,7 +13,7 @@ class MemoryCollection {
     }
 
     async findOne(query) {
-        return this.documents.find(document => document.id === query.id) || null
+        return this.documents.find(document => Object.entries(query).every(([key, value]) => document[key] === value)) || null
     }
 
     async updateOne(query, update) {
@@ -24,6 +24,11 @@ class MemoryCollection {
     }
 
     async insertOne(document) {
+        if (document.email && this.documents.some(existing => existing.email === document.email)) {
+            const error = new Error('Duplicate email')
+            error.code = 11000
+            throw error
+        }
         const insertedId = `memory-order-${this.documents.length + 1}`
         this.documents.push({ ...document, _id: insertedId })
         return { insertedId }
@@ -34,6 +39,7 @@ let baseUrl
 let server
 let lessons
 let orders
+let users
 
 before(async () => {
     lessons = new MemoryCollection([
@@ -41,10 +47,12 @@ before(async () => {
         { id: 1002, subject: 'Mathematics', teacher: 'Daniel Roberts', location: 'Wembley', schedule: 'Tuesday 4pm', price: 20, availability: 1 }
     ])
     orders = new MemoryCollection()
+    users = new MemoryCollection()
     setCollectionsForTests({
         lessons,
         orders,
-        teachers: new MemoryCollection([{ id: 2001, firstName: 'Aisha', lastName: 'Khan', lessonIds: [1001] }])
+        teachers: new MemoryCollection([{ id: 2001, firstName: 'Aisha', lastName: 'Khan', lessonIds: [1001] }]),
+        users
     })
     server = app.listen(0)
     await once(server, 'listening')
@@ -101,4 +109,41 @@ test('lessons, teacher search, order validation, and lesson updates work via RES
     })
     assert.equal(updateResponse.status, 200)
     assert.equal((await updateResponse.json()).lesson.availability, 3)
+})
+
+test('registration stores hashed user records in the database and login uses them', async () => {
+    const signup = await fetch(`${baseUrl}/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: 'Jane Doe', email: 'Jane@example.com', telephone: '+2301234567', password: 'ExamplePass1!' })
+    })
+    assert.equal(signup.status, 201)
+    const registered = await signup.json()
+    assert.ok(registered.token)
+    assert.equal(users.documents.length, 1)
+    assert.equal(users.documents[0].email, 'jane@example.com')
+    assert.notEqual(users.documents[0].passwordHash, 'ExamplePass1!')
+    assert.equal(users.documents[0].password, undefined)
+
+    const login = await fetch(`${baseUrl}/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'JANE@example.com', password: 'ExamplePass1!' })
+    })
+    assert.equal(login.status, 200)
+    const loggedIn = await login.json()
+    assert.ok(loggedIn.token)
+
+    const duplicate = await fetch(`${baseUrl}/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: 'Jane Doe', email: 'jane@example.com', telephone: '+2301234567', password: 'ExamplePass1!' })
+    })
+    assert.equal(duplicate.status, 409)
+
+    const logout = await fetch(`${baseUrl}/logout`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${loggedIn.token}` }
+    })
+    assert.equal(logout.status, 200)
 })
