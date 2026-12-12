@@ -557,6 +557,79 @@
         .availability-badge { display: inline-flex; min-width: 34px; min-height: 28px; align-items: center; justify-content: center; padding: 3px 10px; border: 1px solid #2b725d; border-radius: 999px; color: #a9f0d1; background: #17362f; font-size: .8rem; font-weight: 800; }
         .availability-badge.availability-low { border-color: #806330; color: #ffe2a3; background: #382e1e; }
         .availability-badge.availability-full { border-color: #733b4a; color: #ffc4c8; background: #321e2c; }
+
+        .checkout-page { max-width: 1040px; }
+        .cart-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+        .cart-heading p { margin: 0; }
+        .cart-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(290px, .8fr); gap: 20px; align-items: start; }
+        .cart-lines, .cart-summary, .invoice-sheet {
+            border: 1px solid #2b3850;
+            border-radius: 22px;
+            background: linear-gradient(155deg, #172338, #121c2d);
+            box-shadow: 0 18px 42px rgb(0 0 0 / 22%);
+        }
+        .cart-lines { padding: 10px 22px; }
+        .cart-item { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; align-items: center; gap: 17px; padding: 18px 0; border-bottom: 1px solid #2b3850; }
+        .cart-item:last-child { border-bottom: 0; }
+        .cart-item img { width: 112px; height: 76px; margin: 0; padding: 0; border: 1px solid #34435c; border-radius: 12px; object-fit: cover; background: #101a2b; }
+        .cart-item h2 { margin: 0 0 6px; font-size: 1.06rem; }
+        .cart-item p { margin: 3px 0; font-size: .86rem; }
+        .cart-price { color: #f2f6ff; font-weight: 800; white-space: nowrap; }
+        .quantity-controls { display: flex; align-items: center; gap: 9px; margin-top: 10px; }
+        .quantity-controls button { width: 32px; min-width: 32px; min-height: 32px; padding: 0; border: 1px solid #425778; border-radius: 9px; color: #dce7ff; background: #1e2d46; box-shadow: none; }
+        .quantity-controls span { min-width: 20px; color: #f2f6ff; text-align: center; font-weight: 700; }
+        .cart-summary { position: sticky; top: 78px; padding: 23px; }
+        .cart-summary h2 { margin: 0 0 16px; }
+        .summary-row { display: flex; justify-content: space-between; gap: 12px; margin: 11px 0; color: #b8c5da; }
+        .summary-total { margin-top: 18px; padding-top: 17px; border-top: 1px solid #39475f; color: #fff; font-size: 1.25rem; font-weight: 800; }
+        .cart-summary .checkout-form { display: grid; gap: 13px; margin-top: 20px; }
+        .cart-summary .checkout-form p { margin: 0; }
+        .cart-summary .checkout-form button { width: 100%; min-height: 48px; margin-top: 4px; }
+        .cart-empty { padding: 34px 20px; text-align: center; }
+        .cart-empty-mark { display: grid; width: 58px; height: 58px; place-items: center; margin: 0 auto 12px; border: 1px solid #405981; border-radius: 18px; color: #9bb7ff; background: #1c2a43; font-size: 1.65rem; }
+        .invoice-sheet { overflow: hidden; max-width: 900px; margin: 10px auto; padding: clamp(22px, 5vw, 48px); }
+        .invoice-top { display: flex; justify-content: space-between; gap: 20px; padding-bottom: 25px; border-bottom: 1px solid #36445b; }
+        .invoice-brand { margin: 0 0 8px; color: #8faeff; font-size: .77rem; font-weight: 800; letter-spacing: .16em; }
+        .invoice-top h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); }
+        .invoice-top h1::after { display: none; }
+        .invoice-number { color: #dce7ff; text-align: right; font-weight: 800; }
+        .invoice-number small { display: block; margin-top: 7px; color: #9eacc4; font-weight: 500; }
+        .invoice-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 23px 0; }
+        .invoice-parties h2 { margin: 0 0 8px; color: #91aaff; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; }
+        .invoice-parties p { margin: 4px 0; }
+        .invoice-table-wrap { overflow-x: auto; }
+        .invoice-table { width: 100%; border-collapse: collapse; text-align: left; }
+        .invoice-table th { padding: 12px 10px; color: #9eacc4; font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; }
+        .invoice-table td { padding: 15px 10px; border-top: 1px solid #2e3c53; color: #e8eef9; vertical-align: middle; }
+        .invoice-table td:last-child, .invoice-table th:last-child { text-align: right; }
+        .invoice-description { display: flex; align-items: center; gap: 12px; min-width: 210px; }
+        .invoice-description img { width: 68px; height: 48px; margin: 0; padding: 0; border-radius: 8px; object-fit: cover; }
+        .invoice-description small { display: block; margin-top: 4px; color: #9eacc4; }
+        .invoice-grand-total { display: flex; justify-content: space-between; gap: 14px; margin: 0 0 22px auto; padding-top: 18px; border-top: 1px solid #52617a; color: #fff; font-size: 1.22rem; font-weight: 800; }
+        .invoice-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+        .invoice-actions button { min-height: 44px; padding: 0 17px; border-radius: 10px; }
+        .invoice-actions .print-invoice { border: 1px solid #425778; color: #dce7ff; background: #1e2d46; }
+        @media (max-width: 760px) {
+            .cart-layout { grid-template-columns: minmax(0, 1fr); }
+            .cart-summary { position: static; }
+        }
+        @media (max-width: 520px) {
+            .cart-item { grid-template-columns: 76px minmax(0, 1fr); gap: 12px; }
+            .cart-item img { width: 76px; height: 62px; }
+            .cart-item > .cart-price { grid-column: 2; }
+            .invoice-top { flex-direction: column; }
+            .invoice-number { text-align: left; }
+            .invoice-parties { grid-template-columns: 1fr; gap: 14px; }
+            .invoice-description img { display: none; }
+        }
+        @media print {
+            body { color: #18243a; background: #fff; }
+            #app { width: 100%; padding: 0; }
+            .app-actions, .invoice-actions { display: none !important; }
+            .invoice-sheet { max-width: none; border: 0; color: #18243a; background: #fff; box-shadow: none; }
+            .invoice-sheet h1, .invoice-sheet h2, .invoice-table td, .invoice-grand-total, .invoice-number { color: #18243a; }
+            .invoice-parties p, .invoice-table th, .invoice-description small { color: #53617a; }
+        }
     </style>
 </head>
 <body>
@@ -720,7 +793,7 @@
                         {{ lesson.availability > 0 ? lesson.availability : 'Fully booked' }}
                     </span>
                 </p>
-                <img :src="lesson.image" :alt="lesson.imageAlt">
+                <img :src="lesson.image" :alt="lesson.imageAlt" @error="useDefaultLessonImage">
                 <!-- Send this lesson to addToCart when clicked; disable when no spaces remain. -->
                 <p>
                     <button @click="addToCart(lesson)" :disabled="!canAddToCart(lesson)">
@@ -731,50 +804,65 @@
             </section>
         </main>
 
-        <!-- Cart and checkout: list selected lessons, validate details, then submit. -->
+        <!-- The cart becomes an invoice after the server confirms a submitted order. -->
         <main v-else-if="isLoggedIn" class="checkout-page">
-            <h1>Checkout</h1>
-            <p v-if="orderConfirmed" class="order-success" role="status">Your order has been confirmed. Thank you, {{ order.name }}!</p>
-            <p v-if="orderError" role="alert">{{ orderError }}</p>
+            <section v-if="orderConfirmed && completedOrder" class="invoice-sheet" aria-labelledby="invoice-title">
+                <div class="invoice-top">
+                    <div>
+                        <p class="invoice-brand">BRIGHTSIDE LEARNING</p>
+                        <h1 id="invoice-title">Booking invoice</h1>
+                    </div>
+                    <p class="invoice-number">{{ completedOrder.invoiceNumber }}<small>{{ formatInvoiceDate(completedOrder.createdAt) }}</small></p>
+                </div>
+                <div class="invoice-parties">
+                    <div><h2>Booked for</h2><p><strong>{{ completedOrder.name }}</strong></p><p>{{ completedOrder.telephone }}</p></div>
+                    <div><h2>Booking details</h2><p>After-school lesson places</p><p>{{ completedOrder.items.length }} lesson line{{ completedOrder.items.length === 1 ? '' : 's' }} · {{ completedOrder.totalItems }} place{{ completedOrder.totalItems === 1 ? '' : 's' }}</p></div>
+                </div>
+                <div class="invoice-table-wrap">
+                    <table class="invoice-table">
+                        <thead><tr><th>Lesson</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead>
+                        <tbody>
+                            <tr v-for="item in completedOrder.items" :key="item.id">
+                                <td><div class="invoice-description"><img :src="item.image" :alt="item.imageAlt" @error="useDefaultLessonImage"><span><strong>{{ item.subject }}</strong><small>{{ item.teacher }} · {{ item.schedule }}</small></span></div></td>
+                                <td>{{ item.quantity }}</td><td>£{{ item.unitPrice.toFixed(2) }}</td><td>£{{ item.subtotal.toFixed(2) }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="invoice-grand-total"><span>Total paid</span><span>£{{ completedOrder.total.toFixed(2) }}</span></p>
+                <div class="invoice-actions"><button type="button" class="print-invoice" @click="printInvoice">Print invoice</button><button type="button" @click="displayCart = false">Back to lessons</button></div>
+            </section>
 
-            <!-- Show a lesson here only when at least one copy is in the cart. -->
-            <template v-for="lesson in lessons" :key="lesson.id">
-                <section v-if="lessonCount(lesson.id) > 0">
-                    <h2>{{ lesson.subject }}</h2>
-                    <p><strong>Teacher:</strong> {{ lesson.teacher }}</p>
-                    <p><strong>Location:</strong> {{ lesson.location }}</p>
-                    <p><strong>Schedule:</strong> {{ lesson.schedule }}</p>
-                    <p>Quantity: {{ lessonCount(lesson.id) }}</p>
-                    <p>Subtotal: £{{ lesson.price * lessonCount(lesson.id) }}</p>
-                    <!-- Remove one copy and return its space to the lesson. -->
-                    <button @click="removeFromCart(lesson)">Remove one</button>
-                </section>
+            <template v-else>
+                <div class="cart-heading"><div><h1>Your cart</h1><p>Review your lesson places before checkout.</p></div><p>{{ numberOfItems }} place{{ numberOfItems === 1 ? '' : 's' }}</p></div>
+                <p v-if="orderError" role="alert">{{ orderError }}</p>
+                <div v-if="numberOfItems === 0" class="cart-lines cart-empty"><span class="cart-empty-mark" aria-hidden="true">◇</span><h2>Your cart is waiting</h2><p>Choose a lesson and it will appear here.</p></div>
+                <div v-else class="cart-layout">
+                    <section class="cart-lines" aria-label="Lessons in your cart">
+                        <article v-for="item in cartItems" :key="item.id" class="cart-item">
+                            <img :src="item.lesson.image" :alt="item.lesson.imageAlt" @error="useDefaultLessonImage">
+                            <div><h2>{{ item.lesson.subject }}</h2><p>{{ item.lesson.teacher }} · {{ item.lesson.location }}</p><p>{{ item.lesson.schedule }}</p><div class="quantity-controls"><button type="button" :aria-label="`Remove one ${item.lesson.subject} place`" @click="removeFromCart(item.lesson)">−</button><span>{{ item.quantity }}</span><button type="button" :aria-label="`Add one ${item.lesson.subject} place`" @click="addToCart(item.lesson)" :disabled="!canAddToCart(item.lesson)">+</button></div></div>
+                            <p class="cart-price">£{{ item.subtotal.toFixed(2) }}</p>
+                        </article>
+                    </section>
+                    <aside class="cart-summary">
+                        <h2>Order summary</h2>
+                        <p class="summary-row"><span>Lesson places</span><span>{{ numberOfItems }}</span></p>
+                        <p class="summary-row"><span>Subtotal</span><span>£{{ orderTotal.toFixed(2) }}</span></p>
+                        <p class="summary-row"><span>Fees</span><span>£0.00</span></p>
+                        <p class="summary-row summary-total"><span>Total</span><span>£{{ orderTotal.toFixed(2) }}</span></p>
+                        <form class="checkout-form" @submit.prevent="checkout">
+                            <h2>Your details</h2>
+                            <p><label for="customer-name">Name</label><input id="customer-name" v-model="order.name" type="text" pattern="[A-Za-z ]+" title="Use letters and spaces only" autocomplete="name" required></p>
+                            <p><label for="customer-phone">Phone number</label><input id="customer-phone" v-model="order.telephone" type="tel" pattern="[0-9]{5,16}" title="Use 5 to 16 digits only, without the + sign" inputmode="numeric" autocomplete="tel-national" required></p>
+                            <p v-if="checkoutLoading" class="checkout-hint">Please wait while your order is submitted.</p>
+                            <p v-else-if="!canCheckout" class="checkout-hint">Enter a valid name and phone number to continue.</p>
+                            <p v-else class="checkout-hint checkout-hint-ready">Your details are ready for checkout.</p>
+                            <button type="submit" :disabled="!canCheckout || checkoutLoading">{{ checkoutLoading ? 'Submitting order…' : 'Continue to invoice' }}</button>
+                        </form>
+                    </aside>
+                </div>
             </template>
-
-            <p v-if="numberOfItems === 0 && !orderConfirmed">Your cart is empty.</p>
-            <p v-if="numberOfItems > 0"><strong>Total items:</strong> {{ numberOfItems }}</p>
-            <p v-if="numberOfItems > 0"><strong>Order total:</strong> £{{ orderTotal.toFixed(2) }}</p>
-
-            <form class="checkout-form" @submit.prevent="checkout">
-                <h2>Your details</h2>
-                <!-- v-model keeps these input values in sync with the order data below. -->
-                <p>
-                    <label for="customer-name">Name:</label>
-                    <input id="customer-name" v-model="order.name" type="text" pattern="[A-Za-z ]+" title="Use letters and spaces only" autocomplete="name" required>
-                </p>
-                <p>
-                    <label for="customer-phone">Phone number:</label>
-                    <input id="customer-phone" v-model="order.telephone" type="tel" pattern="[0-9]{5,16}" title="Use 5 to 16 digits only, without the + sign" inputmode="numeric" autocomplete="tel-national" required>
-                </p>
-                <p v-if="numberOfItems === 0" class="checkout-hint">Add at least one lesson before confirming your order.</p>
-                <p v-else-if="checkoutLoading" class="checkout-hint">Please wait while your order is submitted.</p>
-                <p v-else-if="!canCheckout" class="checkout-hint">Enter a name using letters and spaces, plus a phone number with digits only, to enable checkout.</p>
-                <p v-else class="checkout-hint checkout-hint-ready">Your details are valid. You can confirm your order.</p>
-                <!-- Enabled only after both name and phone number have been entered. -->
-                <button type="submit" :disabled="!canCheckout || checkoutLoading">
-                    {{ checkoutLoading ? 'Submitting order…' : 'Confirm order' }}
-                </button>
-            </form>
         </main>
     </div>
 
@@ -893,7 +981,8 @@
                     checkoutLoading: false,
                     orderError: '',
                     // Turns true after a valid order is confirmed.
-                    orderConfirmed: false
+                    orderConfirmed: false,
+                    completedOrder: null
                 }
             },
             computed: {
@@ -901,9 +990,21 @@
                 numberOfItems() {
                     return this.cart.length
                 },
+                cartItems() {
+                    return this.lessons
+                        .map(lesson => {
+                            const quantity = this.lessonCount(lesson.id)
+                            return {
+                                id: lesson.id,
+                                lesson,
+                                quantity,
+                                subtotal: Number(lesson.price || 0) * quantity
+                            }
+                        })
+                        .filter(item => item.quantity > 0)
+                },
                 orderTotal() {
-                    return this.lessons.reduce((total, lesson) =>
-                        total + Number(lesson.price || 0) * this.lessonCount(lesson.id), 0)
+                    return this.cartItems.reduce((total, item) => total + item.subtotal, 0)
                 },
                 // The customer must enter both fields before confirming an order.
                 canCheckout() {
@@ -1019,8 +1120,7 @@
                         if (!response.ok) throw new Error(`Server returned ${response.status}`)
                         this.lessons = await response.json()
                         this.lessons.forEach(lesson => {
-                            const imagePath = lesson.image.replace(/^\/image\//, '/images/')
-                            lesson.image = `${API_BASE}${imagePath}`
+                            this.resolveLessonImage(lesson)
                         })
                         await this.fetchTeachers()
                     } catch (error) {
@@ -1053,12 +1153,7 @@
                             if (!response.ok) throw new Error(`Search request returned ${response.status}`)
                             const results = await response.json()
                             if (requestId !== this.searchRequestId) return
-                            results.forEach(lesson => {
-                                if (!lesson.image.startsWith('http')) {
-                                    const imagePath = lesson.image.replace(/^\/image\//, '/images/')
-                                    lesson.image = `${API_BASE}${imagePath}`
-                                }
-                            })
+                            results.forEach(lesson => this.resolveLessonImage(lesson))
                             this.searchResults = results
                         } catch (error) {
                             if (requestId === this.searchRequestId) {
@@ -1106,6 +1201,25 @@
                     }
                 },
                 // Session and cart actions.
+                resolveLessonImage(lesson) {
+                    const imagePath = String(lesson.image || '/images/lesson-default.svg').replace(/^\/image\//, '/images/')
+                    lesson.image = /^https?:\/\//i.test(imagePath)
+                        ? imagePath
+                        : `${API_BASE}${imagePath.startsWith('/') ? '' : '/'}${imagePath}`
+                },
+                useDefaultLessonImage(event) {
+                    const fallback = `${API_BASE}/images/lesson-default.svg`
+                    if (event.target.src !== fallback) event.target.src = fallback
+                },
+                formatInvoiceDate(value) {
+                    return new Intl.DateTimeFormat('en-GB', {
+                        day: '2-digit', month: 'long', year: 'numeric',
+                        hour: '2-digit', minute: '2-digit'
+                    }).format(new Date(value))
+                },
+                printInvoice() {
+                    window.print()
+                },
                 async logout() {
                     try {
                         await fetch(`${API_BASE}/logout`, {
@@ -1131,6 +1245,7 @@
                         this.cart.push(lesson.id)
                         lesson.availability -= 1
                         this.orderConfirmed = false
+                        this.completedOrder = null
                     }
                 },
                 // Count how many copies of this lesson ID are in the cart.
@@ -1155,6 +1270,18 @@
                     this.checkoutLoading = true
                     this.orderError = ''
                     this.orderConfirmed = false
+                    const submittedItems = this.cartItems.map(item => ({
+                        id: item.id,
+                        subject: item.lesson.subject,
+                        teacher: item.lesson.teacher,
+                        schedule: item.lesson.schedule,
+                        quantity: item.quantity,
+                        unitPrice: Number(item.lesson.price || 0),
+                        subtotal: item.subtotal,
+                        image: item.lesson.image,
+                        imageAlt: item.lesson.imageAlt
+                    }))
+                    const submittedTotal = this.orderTotal
                     try {
                         const response = await fetch(`${API_BASE}/orders`, {
                             method: 'POST',
@@ -1179,6 +1306,16 @@
                                 body: JSON.stringify({ availability: lesson.availability })
                             })
                             if (!updateResponse.ok) throw new Error(`Availability update returned ${updateResponse.status}`)
+                        }
+                        const orderId = String(result.orderId || Date.now()).replace(/[^a-zA-Z0-9]/g, '').slice(-8).toUpperCase()
+                        this.completedOrder = {
+                            invoiceNumber: `BS-${orderId}`,
+                            createdAt: new Date().toISOString(),
+                            name: this.order.name.trim(),
+                            telephone: this.order.telephone.trim(),
+                            items: submittedItems,
+                            totalItems: submittedItems.reduce((sum, item) => sum + item.quantity, 0),
+                            total: submittedTotal
                         }
                         this.cart = []
                         this.orderConfirmed = true

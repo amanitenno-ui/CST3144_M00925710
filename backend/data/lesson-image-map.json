@@ -1,0 +1,12 @@
+[
+  { "id": 1001, "subject": "Computer Science", "image": "/images/lesson-1001-computer-science.svg", "imageAlt": "Laptop displaying code with connected computer circuit paths" },
+  { "id": 1002, "subject": "Mathematics", "image": "/images/lesson-1002-mathematics.svg", "imageAlt": "Coordinate grid, plotted curve, and a worked algebra equation" },
+  { "id": 1003, "subject": "Art", "image": "/images/lesson-1003-art.svg", "imageAlt": "Canvas landscape, colorful palette, and paintbrush" },
+  { "id": 1004, "subject": "English", "image": "/images/lesson-1004-english.svg", "imageAlt": "Open book with writing lines and a quill" },
+  { "id": 1005, "subject": "Physics", "image": "/images/lesson-1005-physics.svg", "imageAlt": "Orbiting bodies and a pendulum illustrating motion" },
+  { "id": 1006, "subject": "Chemistry", "image": "/images/lesson-1006-chemistry.svg", "imageAlt": "Two colorful laboratory flasks and a molecule model" },
+  { "id": 1007, "subject": "Biology", "image": "/images/lesson-1007-biology.svg", "imageAlt": "Plant leaves beside a magnified cell illustration" },
+  { "id": 1008, "subject": "Drama", "image": "/images/lesson-1008-drama.svg", "imageAlt": "Theatre stage with comedy and tragedy masks" },
+  { "id": 1009, "subject": "Music", "image": "/images/lesson-1009-music.svg", "imageAlt": "Musical notes above piano keys and headphones" },
+  { "id": 1010, "subject": "French", "image": "/images/lesson-1010-french.svg", "imageAlt": "Paris scene with Eiffel Tower and French conversation" }
+]

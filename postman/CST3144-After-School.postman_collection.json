@@ -62,12 +62,12 @@
       }]
     },
     {
-      "name": "GET - Existing lesson image",
+      "name": "GET - Default lesson image fallback",
       "request": {
         "method": "GET",
         "header": [],
-        "url": "{{baseUrl}}/images/art.svg",
-        "description": "Read-only. Confirms the static image middleware serves an existing lesson image."
+        "url": "{{baseUrl}}/images/lesson-default.svg",
+        "description": "Read-only. Confirms the static image middleware serves the generic fallback used if a custom lesson image cannot load."
       },
       "event": [{
         "listen": "test",

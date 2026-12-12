@@ -5,7 +5,7 @@ Full-stack coursework project with a Vue front end and an Express/Node.js API.
 ## Project folders
 
 - `frontend/` — Vue app (`index.html`).
-- `backend/` — Express server, native MongoDB driver, and lesson images.
+- `backend/` — Express server, native MongoDB driver, and one custom SVG image for each lesson. `backend/data/lesson-image-map.json` records each lesson's image path and alt text; `lesson-default.svg` is the shared load-error fallback.
 - `render.yaml` — Render service definition for the Express app (`backend/` is its root).
 - `AI-USE-RECORD.md` — record of AI assistance for the submission.
 
