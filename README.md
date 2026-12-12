@@ -18,6 +18,10 @@ Full-stack coursework project with a Vue front end and an Express/Node.js API.
 
 The Atlas database should contain `lessons`, `orders`, and `teachers` collections. The backend creates a `users` collection and a unique email index automatically. New account records are stored there with salted password hashes. On startup, the backend inserts the supplied teacher records only if `teachers` is empty.
 
+## Postman
+
+Import `postman/CST3144-After-School.postman_collection.json` and either `CST3144-Local.postman_environment.json` or `CST3144-Render.postman_environment.json`. Select the matching environment to set `baseUrl`; the collection includes GET requests, account registration/login/logout, order submission, and lesson availability updates. Set the `userName`, `userEmail`, `userTelephone`, and `userPassword` collection variables before using the account requests. Registration and order submission write persistent records to Atlas, while `PUT /lessons/:id` changes lesson data. Review the request descriptions before sending writes.
+
 ## Submission links
 
 - Vue repository: https://github.com/amanitenno-ui/CST3144_M00925710_Frontend

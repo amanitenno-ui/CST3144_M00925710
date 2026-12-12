@@ -2,15 +2,60 @@
   "info": {
     "_postman_id": "e3ee24c0-2b65-4c40-a414-3144c0000001",
     "name": "CST3144 After-School Lessons API",
-    "description": "Coursework API requests for the Render Express server. GET requests are read-only. POST /orders writes a persistent order to Atlas. PUT /lessons/:id changes lesson data; review the selected lesson and values before sending either write request.",
+    "description": "CST3144 API requests. Import the Local or Render environment to set baseUrl. GET requests are read-only. POST /register creates a persistent Atlas user; POST /orders creates a persistent Atlas order; PUT /lessons/:id changes lesson data. Review variables and live availability before sending write requests.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "https://cst3144-m00925710.onrender.com", "type": "string" },
-    { "key": "lessonId", "value": "1001", "type": "string" },
-    { "key": "demoName", "value": "Coursework Demo", "type": "string" },
-    { "key": "demoTelephone", "value": "2301234567", "type": "string" },
-    { "key": "availabilityAfterDemoOrder", "value": "4", "type": "string" }
+    {
+      "key": "baseUrl",
+      "value": "https://cst3144-m00925710.onrender.com",
+      "type": "string"
+    },
+    {
+      "key": "lessonId",
+      "value": "1001",
+      "type": "string"
+    },
+    {
+      "key": "demoName",
+      "value": "Coursework Demo",
+      "type": "string"
+    },
+    {
+      "key": "demoTelephone",
+      "value": "2301234567",
+      "type": "string"
+    },
+    {
+      "key": "availabilityAfterDemoOrder",
+      "value": "4",
+      "type": "string"
+    },
+    {
+      "key": "userName",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userTelephone",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "authToken",
+      "value": "",
+      "type": "string"
+    }
   ],
   "item": [
     {
@@ -21,13 +66,19 @@
         "url": "{{baseUrl}}/lessons",
         "description": "Read-only. Returns every lesson document from Atlas."
       },
-      "event": [{
-        "listen": "test",
-        "script": {
-          "type": "text/javascript",
-          "exec": ["pm.test('Returns HTTP 200', () => pm.response.to.have.status(200));", "pm.test('Returns a JSON array', () => pm.expect(pm.response.json()).to.be.an('array'));", "pm.test('Includes at least 10 lessons', () => pm.expect(pm.response.json().length).to.be.at.least(10));"]
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Returns a JSON array', () => pm.expect(pm.response.json()).to.be.an('array'));",
+              "pm.test('Includes at least 10 lessons', () => pm.expect(pm.response.json().length).to.be.at.least(10));"
+            ]
+          }
         }
-      }]
+      ]
     },
     {
       "name": "GET - Teachers",
@@ -37,13 +88,19 @@
         "url": "{{baseUrl}}/teachers",
         "description": "Read-only. Returns teacher names and their linked lesson IDs."
       },
-      "event": [{
-        "listen": "test",
-        "script": {
-          "type": "text/javascript",
-          "exec": ["pm.test('Returns HTTP 200', () => pm.response.to.have.status(200));", "pm.test('Returns a JSON array', () => pm.expect(pm.response.json()).to.be.an('array'));", "pm.test('Includes teacher records', () => pm.expect(pm.response.json().length).to.be.greaterThan(0));"]
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Returns a JSON array', () => pm.expect(pm.response.json()).to.be.an('array'));",
+              "pm.test('Includes teacher records', () => pm.expect(pm.response.json().length).to.be.greaterThan(0));"
+            ]
+          }
         }
-      }]
+      ]
     },
     {
       "name": "GET - Search lessons",
@@ -53,13 +110,19 @@
         "url": "{{baseUrl}}/search?q=Daniel",
         "description": "Read-only. Example search across lesson fields including teacher name, location, subject, schedule, price, availability, and ID."
       },
-      "event": [{
-        "listen": "test",
-        "script": {
-          "type": "text/javascript",
-          "exec": ["pm.test('Returns HTTP 200', () => pm.response.to.have.status(200));", "pm.test('Returns a JSON array', () => pm.expect(pm.response.json()).to.be.an('array'));", "pm.test('Search finds Daniel Roberts', () => pm.expect(pm.response.json().some(lesson => lesson.teacher.includes('Daniel'))).to.equal(true));"]
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Returns a JSON array', () => pm.expect(pm.response.json()).to.be.an('array'));",
+              "pm.test('Search finds Daniel Roberts', () => pm.expect(pm.response.json().some(lesson => lesson.teacher.includes('Daniel'))).to.equal(true));"
+            ]
+          }
         }
-      }]
+      ]
     },
     {
       "name": "GET - Default lesson image fallback",
@@ -69,10 +132,17 @@
         "url": "{{baseUrl}}/images/lesson-default.svg",
         "description": "Read-only. Confirms the static image middleware serves the generic fallback used if a custom lesson image cannot load."
       },
-      "event": [{
-        "listen": "test",
-        "script": { "type": "text/javascript", "exec": ["pm.test('Returns HTTP 200', () => pm.response.to.have.status(200));"] }
-      }]
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "GET - Missing image (expect 404)",
@@ -82,52 +152,185 @@
         "url": "{{baseUrl}}/images/missing-for-test.svg",
         "description": "Read-only. Confirms the static image middleware returns a JSON 404 for a missing image."
       },
-      "event": [{
-        "listen": "test",
-        "script": { "type": "text/javascript", "exec": ["pm.test('Returns HTTP 404', () => pm.response.to.have.status(404));", "pm.test('Returns a JSON error', () => pm.expect(pm.response.json()).to.have.property('error'));"] }
-      }]
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns HTTP 404', () => pm.response.to.have.status(404));",
+              "pm.test('Returns a JSON error', () => pm.expect(pm.response.json()).to.have.property('error'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST - Register account (writes user to Atlas)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"{{userName}}\",\n  \"email\": \"{{userEmail}}\",\n  \"telephone\": \"{{userTelephone}}\",\n  \"password\": \"{{userPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/register",
+        "description": "WRITE: creates a persistent account in Atlas and returns a session token. Set userName, userEmail (a new unique email), userTelephone (country code plus 5–14 digits, e.g. +2301234567), and userPassword (8+ characters with uppercase, lowercase, number, and special character) before sending. The password is stored as a salted hash. Do not repeat with the same email; that returns 409."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Creates account with HTTP 201', () => pm.response.to.have.status(201));",
+              "const result = pm.response.json(); pm.expect(result.token).to.be.a('string'); pm.collectionVariables.set('authToken', result.token);",
+              "pm.test('Returns safe user details', () => pm.expect(result.user).to.have.property('email'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST - Log in",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/login",
+        "description": "Logs in using the email and password used for registration. On success, the test script saves the returned token as the authToken collection variable for POST /logout."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Logs in with HTTP 200', () => pm.response.to.have.status(200));",
+              "const result = pm.response.json(); pm.expect(result.token).to.be.a('string'); pm.collectionVariables.set('authToken', result.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST - Log out",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/logout",
+        "description": "Ends the current in-memory session. First send POST /register or POST /login so authToken is set. No request body is required."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Logs out with HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.unset('authToken');"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "POST - Save demo order (writes to Atlas)",
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "body": {
           "mode": "raw",
           "raw": "{\n  \"name\": \"{{demoName}}\",\n  \"telephone\": \"{{demoTelephone}}\",\n  \"lessonIds\": [{{lessonId}}]\n}",
-          "options": { "raw": { "language": "json" } }
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         },
         "url": "{{baseUrl}}/orders",
         "description": "WRITE: inserts a persistent order in Atlas. Run only when you are ready to add a demo order. The example lesson currently has 5 spaces; the paired PUT request is set to 4 for one booked space. Do not repeat the POST without checking the current stock and orders collection."
       },
-      "event": [{
-        "listen": "test",
-        "script": {
-          "type": "text/javascript",
-          "exec": ["pm.test('Saves order with HTTP 201', () => pm.response.to.have.status(201));", "pm.test('Confirms order was acknowledged', () => pm.expect(pm.response.json().acknowledged).to.equal(true));"]
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Saves order with HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.test('Confirms order was acknowledged', () => pm.expect(pm.response.json().acknowledged).to.equal(true));"
+            ]
+          }
         }
-      }]
+      ]
     },
     {
       "name": "PUT - Update lesson spaces (writes to Atlas)",
       "request": {
         "method": "PUT",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "body": {
           "mode": "raw",
           "raw": "{\n  \"availability\": {{availabilityAfterDemoOrder}}\n}",
-          "options": { "raw": { "language": "json" } }
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         },
         "url": "{{baseUrl}}/lessons/{{lessonId}}",
         "description": "WRITE: updates lesson availability in Atlas. For the example POST above, the requested value is 4. Check the live value first and change the collection variable if necessary. This route can update any supplied lesson field."
       },
-      "event": [{
-        "listen": "test",
-        "script": {
-          "type": "text/javascript",
-          "exec": ["pm.test('Updates lesson with HTTP 200', () => pm.response.to.have.status(200));", "pm.test('Returns the updated lesson', () => pm.expect(pm.response.json().lesson).to.have.property('availability')); "]
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Updates lesson with HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Returns the updated lesson', () => pm.expect(pm.response.json().lesson).to.have.property('availability')); "
+            ]
+          }
         }
-      }]
+      ]
     }
   ]
 }
