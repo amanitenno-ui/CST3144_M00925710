@@ -558,77 +558,102 @@
         .availability-badge.availability-low { border-color: #806330; color: #ffe2a3; background: #382e1e; }
         .availability-badge.availability-full { border-color: #733b4a; color: #ffc4c8; background: #321e2c; }
 
-        .checkout-page { max-width: 1040px; }
-        .cart-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
-        .cart-heading p { margin: 0; }
-        .cart-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(290px, .8fr); gap: 20px; align-items: start; }
-        .cart-lines, .cart-summary, .invoice-sheet {
-            border: 1px solid #2b3850;
-            border-radius: 22px;
-            background: linear-gradient(155deg, #172338, #121c2d);
-            box-shadow: 0 18px 42px rgb(0 0 0 / 22%);
+        .checkout-page { width: min(100%, 1080px); max-width: none; margin: 10px auto 40px; }
+        .checkout-page > .cart-heading { max-width: none; margin: 0 0 22px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+        .checkout-page > .cart-empty { max-width: none; margin: 0; padding: 48px 20px; }
+        .cart-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; }
+        .cart-heading h1 { margin: 0; color: #f7f9ff; font-size: clamp(2rem, 4.5vw, 3.2rem); letter-spacing: -.055em; line-height: 1.05; }
+        .cart-heading h1::after, .confirmation-title h1::after { display: none; }
+        .cart-heading > div > p { margin: 8px 0 0; }
+        .cart-count { display: inline-flex; align-items: center; gap: 8px; padding: 9px 13px; border: 1px solid #394966; border-radius: 999px; color: #edf3ff; background: #172338; font-size: .9rem; font-weight: 750; white-space: nowrap; }
+        .cart-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, .8fr); gap: 22px; align-items: start; }
+        .cart-lines, .cart-summary, .confirmation-card {
+            min-width: 0;
+            border: 1px solid #33425c;
+            border-radius: 18px;
+            background: #111c2e;
+            box-shadow: 0 18px 46px rgb(0 0 0 / 24%);
         }
-        .cart-lines { padding: 10px 22px; }
-        .cart-item { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; align-items: center; gap: 17px; padding: 18px 0; border-bottom: 1px solid #2b3850; }
+        .cart-lines { padding: 4px 22px; }
+        .cart-item { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; align-items: start; gap: 16px; padding: 20px 0; border-bottom: 1px solid #2b3850; }
         .cart-item:last-child { border-bottom: 0; }
-        .cart-item img { width: 112px; height: 76px; margin: 0; padding: 0; border: 1px solid #34435c; border-radius: 12px; object-fit: cover; background: #101a2b; }
-        .cart-item h2 { margin: 0 0 6px; font-size: 1.06rem; }
+        .cart-item img { width: 88px; height: 72px; margin: 1px 0 0; padding: 0; border: 1px solid #34435c; border-radius: 11px; object-fit: cover; background: #101a2b; }
+        .cart-item h2 { margin: 0 0 5px; color: #f4f7ff; font-size: 1.02rem; line-height: 1.35; }
         .cart-item p { margin: 3px 0; font-size: .86rem; }
-        .cart-price { color: #f2f6ff; font-weight: 800; white-space: nowrap; }
-        .quantity-controls { display: flex; align-items: center; gap: 9px; margin-top: 10px; }
-        .quantity-controls button { width: 32px; min-width: 32px; min-height: 32px; padding: 0; border: 1px solid #425778; border-radius: 9px; color: #dce7ff; background: #1e2d46; box-shadow: none; }
-        .quantity-controls span { min-width: 20px; color: #f2f6ff; text-align: center; font-weight: 700; }
-        .cart-summary { position: sticky; top: 78px; padding: 23px; }
-        .cart-summary h2 { margin: 0 0 16px; }
-        .summary-row { display: flex; justify-content: space-between; gap: 12px; margin: 11px 0; color: #b8c5da; }
-        .summary-total { margin-top: 18px; padding-top: 17px; border-top: 1px solid #39475f; color: #fff; font-size: 1.25rem; font-weight: 800; }
-        .cart-summary .checkout-form { display: grid; gap: 13px; margin-top: 20px; }
+        .cart-price { margin: 2px 0 0 !important; color: #fff !important; font-size: .98rem !important; font-weight: 800; white-space: nowrap; }
+        .quantity-controls { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+        .quantity-controls button { display: grid; width: 34px; min-width: 34px; min-height: 34px; place-items: center; padding: 0; border: 1px solid #4a5d7a; border-radius: 9px; color: #f4f7ff; background: #1b2a42; box-shadow: none; font-size: 1.05rem; }
+        .quantity-controls button:hover:not(:disabled) { transform: none; background: #293d5e; box-shadow: none; }
+        .quantity-controls span { min-width: 24px; color: #fff; text-align: center; font-weight: 750; }
+        .cart-summary { position: sticky; top: 78px; padding: 24px; }
+        .cart-summary h2 { margin: 0; color: #f4f7ff; font-size: 1.2rem; }
+        .summary-row { display: flex; justify-content: space-between; gap: 14px; margin: 15px 0; color: #c0ccdf; }
+        .summary-row span:last-child { color: #f4f7ff; font-variant-numeric: tabular-nums; }
+        .summary-total { margin: 18px 0 0; padding: 17px 0 0; border-top: 1px solid #39475f; color: #fff; font-size: 1.16rem; font-weight: 800; }
+        .cart-summary .checkout-form { display: grid; gap: 14px; margin-top: 22px; padding-top: 20px; border-top: 1px solid #2b3850; }
+        .cart-summary .checkout-form h2 { margin: 0 0 1px; font-size: 1.05rem; }
         .cart-summary .checkout-form p { margin: 0; }
-        .cart-summary .checkout-form button { width: 100%; min-height: 48px; margin-top: 4px; }
-        .cart-empty { padding: 34px 20px; text-align: center; }
-        .cart-empty-mark { display: grid; width: 58px; height: 58px; place-items: center; margin: 0 auto 12px; border: 1px solid #405981; border-radius: 18px; color: #9bb7ff; background: #1c2a43; font-size: 1.65rem; }
-        .invoice-sheet { overflow: hidden; max-width: 900px; margin: 10px auto; padding: clamp(22px, 5vw, 48px); }
-        .invoice-top { display: flex; justify-content: space-between; gap: 20px; padding-bottom: 25px; border-bottom: 1px solid #36445b; }
-        .invoice-brand { margin: 0 0 8px; color: #8faeff; font-size: .77rem; font-weight: 800; letter-spacing: .16em; }
-        .invoice-top h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); }
-        .invoice-top h1::after { display: none; }
-        .invoice-number { color: #dce7ff; text-align: right; font-weight: 800; }
-        .invoice-number small { display: block; margin-top: 7px; color: #9eacc4; font-weight: 500; }
-        .invoice-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 23px 0; }
-        .invoice-parties h2 { margin: 0 0 8px; color: #91aaff; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; }
-        .invoice-parties p { margin: 4px 0; }
-        .invoice-table-wrap { overflow-x: auto; }
-        .invoice-table { width: 100%; border-collapse: collapse; text-align: left; }
-        .invoice-table th { padding: 12px 10px; color: #9eacc4; font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; }
-        .invoice-table td { padding: 15px 10px; border-top: 1px solid #2e3c53; color: #e8eef9; vertical-align: middle; }
-        .invoice-table td:last-child, .invoice-table th:last-child { text-align: right; }
-        .invoice-description { display: flex; align-items: center; gap: 12px; min-width: 210px; }
-        .invoice-description img { width: 68px; height: 48px; margin: 0; padding: 0; border-radius: 8px; object-fit: cover; }
-        .invoice-description small { display: block; margin-top: 4px; color: #9eacc4; }
-        .invoice-grand-total { display: flex; justify-content: space-between; gap: 14px; margin: 0 0 22px auto; padding-top: 18px; border-top: 1px solid #52617a; color: #fff; font-size: 1.22rem; font-weight: 800; }
-        .invoice-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
-        .invoice-actions button { min-height: 44px; padding: 0 17px; border-radius: 10px; }
-        .invoice-actions .print-invoice { border: 1px solid #425778; color: #dce7ff; background: #1e2d46; }
+        .checkout-form label { display: block; margin-bottom: 7px; color: #e6edf9; font-size: .87rem; }
+        .cart-summary .checkout-form input { width: 100%; min-height: 46px; margin: 0; padding: 10px 12px; border-color: #465671; border-radius: 9px; color: #f4f7ff; background: #0b1423; }
+        .cart-summary .checkout-form input:focus { border-color: #91abff; }
+        .cart-summary .checkout-form button { width: 100%; min-height: 49px; margin-top: 3px; border-radius: 10px; }
+        .checkout-hint { margin: 0; color: #bdc9dc; font-size: .85rem; line-height: 1.45; }
+        .checkout-hint-ready { color: #75e0b6; }
+        .cart-empty { padding: 48px 20px; text-align: center; }
+        .cart-empty h2 { margin: 0 0 8px; color: #f4f7ff; }
+        .cart-empty p { margin: 0; }
+        .cart-empty-mark { display: grid; width: 58px; height: 58px; place-items: center; margin: 0 auto 14px; border: 1px solid #405981; border-radius: 18px; color: #b6c8ff; background: #1c2a43; font-size: 1.65rem; }
+        .confirmation-card { max-width: 880px; margin: 12px auto; padding: clamp(22px, 4vw, 40px); }
+        .checkout-page > .confirmation-card:hover { transform: none; box-shadow: 0 18px 46px rgb(0 0 0 / 24%); }
+        .confirmation-header { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; align-items: center; gap: 18px; padding-bottom: 26px; border-bottom: 1px solid #33425c; }
+        .confirmation-mark { display: grid; width: 54px; height: 54px; place-items: center; border: 1px solid #2a8065; border-radius: 16px; color: #70e3b8; background: #12372e; font-size: 1.65rem; font-weight: 800; }
+        .confirmation-title .eyebrow { margin: 0 0 5px; color: #70e3b8; font-size: .75rem; font-weight: 800; letter-spacing: .13em; }
+        .confirmation-title h1 { margin: 0; color: #f7f9ff; font-size: clamp(1.6rem, 3vw, 2.25rem); letter-spacing: -.04em; line-height: 1.15; }
+        .confirmation-title p:last-child { margin: 7px 0 0; }
+        .confirmation-reference { padding: 11px 14px; border: 1px solid #394966; border-radius: 11px; color: #b9c7dc; background: #172338; font-size: .78rem; line-height: 1.5; }
+        .confirmation-reference strong { display: block; color: #f4f7ff; font-size: .95rem; letter-spacing: .04em; }
+        .confirmation-content { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(220px, .75fr); gap: 26px; padding: 25px 0; }
+        .confirmation-content h2 { margin: 0 0 12px; color: #eef3ff; font-size: 1.06rem; }
+        .confirmed-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 13px 0; border-bottom: 1px solid #2b3850; }
+        .confirmed-item:last-child { border-bottom: 0; }
+        .confirmed-item strong { color: #f4f7ff; }
+        .confirmed-item p { margin: 4px 0 0; font-size: .86rem; }
+        .confirmed-item .confirmed-price { color: #fff; font-weight: 750; white-space: nowrap; }
+        .confirmation-total { align-self: start; padding: 19px; border: 1px solid #394966; border-radius: 14px; background: #172338; }
+        .confirmation-total p { display: flex; justify-content: space-between; gap: 12px; margin: 0; color: #c0ccdf; }
+        .confirmation-total .confirmed-grand-total { margin-top: 15px; padding-top: 15px; border-top: 1px solid #465671; color: #fff; font-size: 1.05rem; font-weight: 800; }
+        .confirmation-total .contact-note { display: block; margin-top: 16px; color: #b9c7dc; font-size: .84rem; line-height: 1.5; }
+        .confirmation-warning { margin: 0 0 18px; padding: 12px 14px; border: 1px solid #806330; border-radius: 10px; color: #ffe2a3; background: #382e1e; line-height: 1.5; }
+        .confirmation-actions { display: flex; justify-content: flex-end; padding-top: 20px; border-top: 1px solid #33425c; }
+        .confirmation-actions button { min-height: 46px; padding-inline: 20px; border-radius: 10px; }
         @media (max-width: 760px) {
             .cart-layout { grid-template-columns: minmax(0, 1fr); }
             .cart-summary { position: static; }
+            .confirmation-content { grid-template-columns: minmax(0, 1fr); gap: 18px; }
         }
         @media (max-width: 520px) {
-            .cart-item { grid-template-columns: 76px minmax(0, 1fr); gap: 12px; }
-            .cart-item img { width: 76px; height: 62px; }
-            .cart-item > .cart-price { grid-column: 2; }
-            .invoice-top { flex-direction: column; }
-            .invoice-number { text-align: left; }
-            .invoice-parties { grid-template-columns: 1fr; gap: 14px; }
-            .invoice-description img { display: none; }
+            .cart-heading { align-items: flex-start; }
+            .cart-count { padding: 8px 10px; font-size: .8rem; }
+            .cart-layout { gap: 14px; }
+            .cart-lines { padding-inline: 14px; }
+            .cart-item { grid-template-columns: 64px minmax(0, 1fr); gap: 10px 12px; padding: 16px 0; }
+            .cart-item img { width: 64px; height: 60px; grid-row: span 2; }
+            .cart-item > div { min-width: 0; }
+            .cart-item > .cart-price { grid-column: 2; grid-row: 2; margin: -2px 0 0 !important; }
+            .quantity-controls { gap: 7px; margin-top: 9px; }
+            .cart-summary { padding: 19px; }
+            .confirmation-card { padding: 20px 17px; }
+            .confirmation-header { grid-template-columns: 46px minmax(0, 1fr); gap: 12px; }
+            .confirmation-mark { width: 46px; height: 46px; border-radius: 14px; }
+            .confirmation-reference { grid-column: 2; width: fit-content; }
+            .confirmed-item { grid-template-columns: minmax(0, 1fr) auto; }
+            .confirmation-actions button { width: 100%; }
         }
         @media print {
             body { color: #18243a; background: #fff; }
             #app { width: 100%; padding: 0; }
-            .app-actions, .invoice-actions { display: none !important; }
-            .invoice-sheet { max-width: none; border: 0; color: #18243a; background: #fff; box-shadow: none; }
-            .invoice-sheet h1, .invoice-sheet h2, .invoice-table td, .invoice-grand-total, .invoice-number { color: #18243a; }
-            .invoice-parties p, .invoice-table th, .invoice-description small { color: #53617a; }
+            .app-actions, .confirmation-actions { display: none !important; }
+            .confirmation-card { max-width: none; border: 0; color: #18243a; background: #fff; box-shadow: none; }
         }
     </style>
 </head>
@@ -804,37 +829,38 @@
             </section>
         </main>
 
-        <!-- The cart becomes an invoice after the server confirms a submitted order. -->
+        <!-- Cart and order confirmation view. -->
         <main v-else-if="isLoggedIn" class="checkout-page">
-            <section v-if="orderConfirmed && completedOrder" class="invoice-sheet" aria-labelledby="invoice-title">
-                <div class="invoice-top">
-                    <div>
-                        <p class="invoice-brand">BRIGHTSIDE LEARNING</p>
-                        <h1 id="invoice-title">Booking invoice</h1>
+            <section v-if="orderConfirmed && completedOrder" class="confirmation-card" aria-labelledby="confirmation-title" aria-live="polite">
+                <div class="confirmation-header">
+                    <span class="confirmation-mark" aria-hidden="true">✓</span>
+                    <div class="confirmation-title">
+                        <p class="eyebrow">ORDER CONFIRMED</p>
+                        <h1 id="confirmation-title">Your booking is all set.</h1>
+                        <p>Thanks, {{ completedOrder.name }}. We’ve received your order.</p>
                     </div>
-                    <p class="invoice-number">{{ completedOrder.invoiceNumber }}<small>{{ formatInvoiceDate(completedOrder.createdAt) }}</small></p>
+                    <div class="confirmation-reference">Order reference<strong>{{ completedOrder.reference }}</strong></div>
                 </div>
-                <div class="invoice-parties">
-                    <div><h2>Booked for</h2><p><strong>{{ completedOrder.name }}</strong></p><p>{{ completedOrder.telephone }}</p></div>
-                    <div><h2>Booking details</h2><p>After-school lesson places</p><p>{{ completedOrder.items.length }} lesson line{{ completedOrder.items.length === 1 ? '' : 's' }} · {{ completedOrder.totalItems }} place{{ completedOrder.totalItems === 1 ? '' : 's' }}</p></div>
+                <div class="confirmation-content">
+                    <div>
+                        <h2>Your lesson places</h2>
+                        <article v-for="item in completedOrder.items" :key="item.id" class="confirmed-item">
+                            <div><strong>{{ item.subject }}</strong><p>{{ item.teacher }} · {{ item.schedule }} · {{ item.quantity }} place{{ item.quantity === 1 ? '' : 's' }}</p></div>
+                            <span class="confirmed-price">£{{ item.subtotal.toFixed(2) }}</span>
+                        </article>
+                    </div>
+                    <aside class="confirmation-total" aria-label="Order total">
+                        <p><span>Places</span><strong>{{ completedOrder.totalItems }}</strong></p>
+                        <p class="confirmed-grand-total"><span>Order total</span><span>£{{ completedOrder.total.toFixed(2) }}</span></p>
+                        <span class="contact-note">We’ll contact you at {{ completedOrder.telephone }} about your booking.</span>
+                    </aside>
                 </div>
-                <div class="invoice-table-wrap">
-                    <table class="invoice-table">
-                        <thead><tr><th>Lesson</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead>
-                        <tbody>
-                            <tr v-for="item in completedOrder.items" :key="item.id">
-                                <td><div class="invoice-description"><img :src="item.image" :alt="item.imageAlt" @error="useDefaultLessonImage"><span><strong>{{ item.subject }}</strong><small>{{ item.teacher }} · {{ item.schedule }}</small></span></div></td>
-                                <td>{{ item.quantity }}</td><td>£{{ item.unitPrice.toFixed(2) }}</td><td>£{{ item.subtotal.toFixed(2) }}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-                <p class="invoice-grand-total"><span>Booking total</span><span>£{{ completedOrder.total.toFixed(2) }}</span></p>
-                <div class="invoice-actions"><button type="button" class="print-invoice" @click="printInvoice">Print invoice</button><button type="button" @click="displayCart = false">Back to lessons</button></div>
+                <p v-if="orderWarning" class="confirmation-warning" role="status">{{ orderWarning }}</p>
+                <div class="confirmation-actions"><button type="button" @click="displayCart = false">Continue browsing lessons</button></div>
             </section>
 
             <template v-else>
-                <div class="cart-heading"><div><h1>Your cart</h1><p>Review your lesson places before checkout.</p></div><p>{{ numberOfItems }} place{{ numberOfItems === 1 ? '' : 's' }}</p></div>
+                <div class="cart-heading"><div><h1>Your cart</h1><p>Review your lesson places before checkout.</p></div><span class="cart-count">{{ numberOfItems }} place{{ numberOfItems === 1 ? '' : 's' }}</span></div>
                 <p v-if="orderError" role="alert">{{ orderError }}</p>
                 <div v-if="numberOfItems === 0" class="cart-lines cart-empty"><span class="cart-empty-mark" aria-hidden="true">◇</span><h2>Your cart is waiting</h2><p>Choose a lesson and it will appear here.</p></div>
                 <div v-else class="cart-layout">
@@ -858,7 +884,7 @@
                             <p v-if="checkoutLoading" class="checkout-hint">Please wait while your order is submitted.</p>
                             <p v-else-if="!canCheckout" class="checkout-hint">Enter a valid name and phone number to continue.</p>
                             <p v-else class="checkout-hint checkout-hint-ready">Your details are ready for checkout.</p>
-                            <button type="submit" :disabled="!canCheckout || checkoutLoading">{{ checkoutLoading ? 'Submitting order…' : 'Continue to invoice' }}</button>
+                            <button type="submit" :disabled="!canCheckout || checkoutLoading">{{ checkoutLoading ? 'Placing your order…' : 'Place order' }}</button>
                         </form>
                     </aside>
                 </div>
@@ -980,6 +1006,7 @@
                     },
                     checkoutLoading: false,
                     orderError: '',
+                    orderWarning: '',
                     // Turns true after a valid order is confirmed.
                     orderConfirmed: false,
                     completedOrder: null
@@ -1211,15 +1238,6 @@
                     const fallback = `${API_BASE}/images/lesson-default.svg`
                     if (event.target.src !== fallback) event.target.src = fallback
                 },
-                formatInvoiceDate(value) {
-                    return new Intl.DateTimeFormat('en-GB', {
-                        day: '2-digit', month: 'long', year: 'numeric',
-                        hour: '2-digit', minute: '2-digit'
-                    }).format(new Date(value))
-                },
-                printInvoice() {
-                    window.print()
-                },
                 async logout() {
                     try {
                         await fetch(`${API_BASE}/logout`, {
@@ -1269,7 +1287,9 @@
                     if (!this.canCheckout) return
                     this.checkoutLoading = true
                     this.orderError = ''
+                    this.orderWarning = ''
                     this.orderConfirmed = false
+                    const submittedLessonIds = [...this.cart]
                     const submittedItems = this.cartItems.map(item => ({
                         id: item.id,
                         subject: item.lesson.subject,
@@ -1289,28 +1309,15 @@
                             body: JSON.stringify({
                                 name: this.order.name.trim(),
                                 telephone: this.order.telephone.trim(),
-                                lessonIds: [...this.cart]
+                                lessonIds: submittedLessonIds
                             })
                         })
                         const result = await response.json()
                         if (!response.ok) throw new Error(result.error || `Order request returned ${response.status}`)
 
-                        // Persist remaining spaces with the coursework-required PUT route after the POST succeeds.
-                        const changedLessons = [...new Set(this.cart)]
-                        for (const id of changedLessons) {
-                            const lesson = this.lessons.find(entry => String(entry.id) === String(id))
-                            if (!lesson) throw new Error(`Lesson ${id} is no longer in the lesson list.`)
-                            const updateResponse = await fetch(`${API_BASE}/lessons/${id}`, {
-                                method: 'PUT',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ availability: lesson.availability })
-                            })
-                            if (!updateResponse.ok) throw new Error(`Availability update returned ${updateResponse.status}`)
-                        }
                         const orderId = String(result.orderId || Date.now()).replace(/[^a-zA-Z0-9]/g, '').slice(-8).toUpperCase()
                         this.completedOrder = {
-                            invoiceNumber: `BS-${orderId}`,
-                            createdAt: new Date().toISOString(),
+                            reference: `BS-${orderId}`,
                             name: this.order.name.trim(),
                             telephone: this.order.telephone.trim(),
                             items: submittedItems,
@@ -1319,6 +1326,8 @@
                         }
                         this.cart = []
                         this.orderConfirmed = true
+                        // Do not make confirmation wait on inventory sync after the order is saved.
+                        this.syncLessonAvailability(submittedLessonIds)
                     } catch (error) {
                         this.orderError = error.message === 'Failed to fetch'
                             ? 'Could not reach the order service. Check your connection and try again.'
@@ -1326,6 +1335,30 @@
                         console.error('Unable to submit order:', error)
                     } finally {
                         this.checkoutLoading = false
+                    }
+                },
+                async syncLessonAvailability(lessonIds) {
+                    let updateFailed = false
+                    for (const id of [...new Set(lessonIds)]) {
+                        const lesson = this.lessons.find(entry => String(entry.id) === String(id))
+                        if (!lesson) {
+                            updateFailed = true
+                            continue
+                        }
+                        try {
+                            const response = await fetch(`${API_BASE}/lessons/${id}`, {
+                                method: 'PUT',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ availability: lesson.availability })
+                            })
+                            if (!response.ok) throw new Error(`Availability update returned ${response.status}`)
+                        } catch (error) {
+                            updateFailed = true
+                            console.error('Order was accepted, but lesson availability could not be updated:', error)
+                        }
+                    }
+                    if (updateFailed) {
+                        this.orderWarning = 'Your order is confirmed, but we could not refresh lesson availability. Please contact us before booking these places again.'
                     }
                 }
             }
