@@ -216,7 +216,7 @@
           }
         },
         "url": "{{baseUrl}}/login",
-        "description": "Logs in using the email and password used for registration. On success, the test script saves the returned token as the authToken collection variable for POST /logout."
+        "description": "Logs in using the email and password used for registration. On success, the test script saves the returned token as authToken in the selected Postman environment for POST /logout. Keep the same environment selected for both requests."
       },
       "event": [
         {
