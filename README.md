@@ -16,7 +16,8 @@ A full-stack lesson booking coursework project. The Vue 3 front end displays and
 - `postman/` contains the exported API collection and local/Render environments.
 - `render.yaml` describes the Render web service.
 - `ROUTE-AND-CODE-GUIDE.md` explains the implemented API, the lesson update route, and possible additional routes.
-- `AI-USE-RECORD.md` documents the project's use of AI assistance.
+- `mongodb-exports/` contains JSON exports of all five `after_school` collections from MongoDB Atlas.
+- `AI-Declaration-CST3144-M00925710.docx` is the record and acknowledgement of GenAI use.
 
 ## Run locally
 
