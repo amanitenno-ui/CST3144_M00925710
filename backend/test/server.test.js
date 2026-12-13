@@ -3,6 +3,7 @@ const { after, before, test } = require('node:test')
 const { once } = require('node:events')
 const { app, setCollectionsForTests } = require('../server')
 
+// Small in-memory stand-in for the Mongo collection methods these route tests need.
 class MemoryCollection {
     constructor(documents = []) {
         this.documents = documents
@@ -50,6 +51,7 @@ let users
 let sessions
 
 before(async () => {
+    // Seed predictable documents and inject them before starting a temporary local HTTP server.
     lessons = new MemoryCollection([
         { id: 1001, subject: 'Computer Science', teacher: 'Aisha Khan', location: 'Hendon', schedule: 'Monday 4pm', price: 25, availability: 5 },
         { id: 1002, subject: 'Mathematics', teacher: 'Daniel Roberts', location: 'Wembley', schedule: 'Tuesday 4pm', price: 20, availability: 1 }
@@ -74,6 +76,7 @@ after(async () => {
 })
 
 test('lessons, teacher search, order validation, and lesson updates work via REST routes', async () => {
+    // Exercise routes over HTTP so request parsing, status codes, and JSON responses are included.
     const lessonsResponse = await fetch(`${baseUrl}/lessons`)
     assert.equal(lessonsResponse.status, 200)
     assert.equal((await lessonsResponse.json()).length, 2)
@@ -122,6 +125,7 @@ test('lessons, teacher search, order validation, and lesson updates work via RES
 })
 
 test('registration stores hashed user records in the database and login uses them', async () => {
+    // Confirm account persistence behavior and bearer-session logout without using Atlas.
     const signup = await fetch(`${baseUrl}/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

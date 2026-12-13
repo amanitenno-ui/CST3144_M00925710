@@ -659,7 +659,7 @@
 </head>
 <body>
     <div id="app">
-        <!-- Account screen: registration and login share the same form. -->
+        <!-- VIEW 1: account screen. v-if chooses register or login fields from authMode. -->
         <main v-if="!isLoggedIn" class="auth-page">
             <section class="auth-card">
                 <p class="auth-kicker">BRIGHTSIDE LEARNING</p>
@@ -711,7 +711,7 @@
             </section>
         </main>
 
-        <!-- Signed-in actions: open the cart or end the current session. -->
+        <!-- SHARED SIGNED-IN CONTROLS: Vue only renders these when isLoggedIn is true. -->
         <div v-if="isLoggedIn" class="app-actions">
             <button class="cart-button" @click="toggleCart" :disabled="numberOfItems === 0 && !displayCart">
                 {{ displayCart ? 'Back to lessons' : 'Shopping Cart' }} ({{ numberOfItems }})
@@ -719,7 +719,7 @@
             <button class="logout-button" @click="logout">Log out</button>
         </div>
 
-        <!-- Lesson catalogue: search, combine filters, sort, and render matching lessons. -->
+        <!-- VIEW 2: lesson catalogue. v-if selects this screen when signed in and the cart is closed. -->
         <main v-if="isLoggedIn && !displayCart" class="lessons-page">
             <h1>Explore lessons</h1>
             <p v-if="loadingLessons">Loading lessons…</p>
@@ -806,6 +806,7 @@
             <p v-if="!loadingLessons && !searchPending && sortedLessons.length > 0" class="results-count" role="status">
                 Showing {{ sortedLessons.length }} of {{ lessons.length }} lessons
             </p>
+            <!-- LOOP: create one lesson card for every item left after search, filters, and sorting. -->
             <section v-for="lesson in sortedLessons" :key="lesson.id">
                 <h2>{{ lesson.subject }}</h2>
                 <!-- Teacher and schedule make each lesson listing more informative. -->
@@ -829,7 +830,7 @@
             </section>
         </main>
 
-        <!-- Cart and order confirmation view. -->
+        <!-- VIEW 3: cart or confirmation. v-else-if pairs with catalogue v-if; nested conditions choose content. -->
         <main v-else-if="isLoggedIn" class="checkout-page">
             <section v-if="orderConfirmed && completedOrder" class="confirmation-card" aria-labelledby="confirmation-title" aria-live="polite">
                 <div class="confirmation-header">
@@ -844,6 +845,7 @@
                 <div class="confirmation-content">
                     <div>
                         <h2>Your lesson places</h2>
+                        <!-- LOOP: show each distinct lesson included in the completed order. -->
                         <article v-for="item in completedOrder.items" :key="item.id" class="confirmed-item">
                             <div><strong>{{ item.subject }}</strong><p>{{ item.teacher }} · {{ item.schedule }} · {{ item.quantity }} place{{ item.quantity === 1 ? '' : 's' }}</p></div>
                             <span class="confirmed-price">£{{ item.subtotal.toFixed(2) }}</span>
@@ -865,6 +867,7 @@
                 <div v-if="numberOfItems === 0" class="cart-lines cart-empty"><span class="cart-empty-mark" aria-hidden="true">◇</span><h2>Your cart is waiting</h2><p>Choose a lesson and it will appear here.</p></div>
                 <div v-else class="cart-layout">
                     <section class="cart-lines" aria-label="Lessons in your cart">
+                        <!-- LOOP: cartItems groups repeated lesson IDs into one row with a quantity. -->
                         <article v-for="item in cartItems" :key="item.id" class="cart-item">
                             <img :src="item.lesson.image" :alt="item.lesson.imageAlt" @error="useDefaultLessonImage">
                             <div><h2>{{ item.lesson.subject }}</h2><p>{{ item.lesson.teacher }} · {{ item.lesson.location }}</p><p>{{ item.lesson.schedule }}</p><div class="quantity-controls"><button type="button" :aria-label="`Remove one ${item.lesson.subject} place`" @click="removeFromCart(item.lesson)">−</button><span>{{ item.quantity }}</span><button type="button" :aria-label="`Add one ${item.lesson.subject} place`" @click="addToCart(item.lesson)" :disabled="!canAddToCart(item.lesson)">+</button></div></div>
@@ -892,17 +895,21 @@
         </main>
     </div>
 
+    <!-- APPLICATION LOGIC: ES module imports catalogue helpers and defines the Vue app below. -->
     <script type="module">
         import { createTeacherOptions, filterLessons, sortLessons } from './catalog.mjs'
 
+        // Take Vue's app factory from the Vue global loaded in the document head.
         const { createApp } = Vue
         // Use the local Express API during development and the Render API on GitHub Pages.
         const API_BASE = ['localhost', '127.0.0.1'].includes(window.location.hostname)
             ? 'http://localhost:3000'
             : 'https://cst3144-m00925710.onrender.com'
 
+        // createApp configures reactive state, computed values and event methods for the page.
         const myApp = createApp({
             data() {
+                // data() returns the app's starting state; Vue tracks these values and refreshes the view when they change.
                 return {
                     // Account form and session state.
                     isLoggedIn: false,
@@ -1013,7 +1020,7 @@
                 }
             },
             computed: {
-                // Derived values for cart totals, validation, filter options, and sorting.
+                // Computed values are recalculated when their reactive inputs change; they do not make API requests.
                 numberOfItems() {
                     return this.cart.length
                 },
@@ -1094,6 +1101,7 @@
                     this.showPassword = false
                 },
                 async submitAuth() {
+                    // async lets this method await network responses; finally always clears the loading state.
                     this.authLoading = true
                     this.authError = ''
                     const isRegistering = this.authMode === 'register'
@@ -1119,6 +1127,7 @@
                                 password: this.authForm.password
                             }
                             : { email: this.authForm.email.trim(), password: this.authForm.password }
+                        // fetch sends JSON to the matching POST route; await waits for the server response.
                         const response = await fetch(`${API_BASE}/${isRegistering ? 'register' : 'login'}`, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
@@ -1142,6 +1151,7 @@
                 },
                 // Data actions: load lessons/teachers and run the server-side search.
                 async fetchLessons() {
+                    // GET the catalogue, parse its JSON response, then prepare images and teacher filter data.
                     try {
                         const response = await fetch(`${API_BASE}/lessons`)
                         if (!response.ok) throw new Error(`Server returned ${response.status}`)
@@ -1163,6 +1173,7 @@
                     this.teachers = await response.json()
                 },
                 async searchLessons() {
+                    // Debounce keystrokes and tag each request so an older, slower result cannot replace a newer one.
                     const term = this.searchTerm.trim()
                     clearTimeout(this.searchTimer)
                     const requestId = ++this.searchRequestId
@@ -1211,6 +1222,7 @@
                     this.searchRequestId += 1
                 },
                 clearFilter(key) {
+                    // Each function in defaults clears one filter; key selects which function to call.
                     const defaults = {
                         teacher: () => { this.selectedTeacherId = '' },
                         subject: () => { this.selectedSubject = '' },
@@ -1239,6 +1251,7 @@
                     if (event.target.src !== fallback) event.target.src = fallback
                 },
                 async logout() {
+                    // Ask the server to delete the session, then clear the local signed-in/cart state.
                     try {
                         await fetch(`${API_BASE}/logout`, {
                             method: 'POST',
@@ -1284,6 +1297,7 @@
                 },
                 // Send the order, including the selected lesson IDs, to the backend.
                 async checkout() {
+                    // Copy order details before clearing the cart so the confirmation can still show what was bought.
                     if (!this.canCheckout) return
                     this.checkoutLoading = true
                     this.orderError = ''
@@ -1303,6 +1317,7 @@
                     }))
                     const submittedTotal = this.orderTotal
                     try {
+                        // POST creates the durable order record; a non-2xx response becomes a visible checkout error.
                         const response = await fetch(`${API_BASE}/orders`, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
@@ -1338,8 +1353,10 @@
                     }
                 },
                 async syncLessonAvailability(lessonIds) {
+                    // PUT each distinct lesson's current availability. This is separate from POST /orders.
                     let updateFailed = false
                     for (const id of [...new Set(lessonIds)]) {
+                        // Find the locally updated lesson so the request body carries its new count.
                         const lesson = this.lessons.find(entry => String(entry.id) === String(id))
                         if (!lesson) {
                             updateFailed = true

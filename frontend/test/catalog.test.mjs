@@ -9,6 +9,7 @@ const lessons = [
     { id: 1004, subject: 'English', teacher: 'Aisha Khan', location: 'Wembley', price: 25, availability: 4 }
 ]
 
+// Check that teacher joins and fallback options use stable lesson IDs.
 test('teacher options use Atlas links and fall back to lesson teacher names', () => {
     const atlasTeachers = [
         { id: 2001, firstName: 'Aisha', lastName: 'Khan', lessonIds: [1001, 1004] },
@@ -21,6 +22,7 @@ test('teacher options use Atlas links and fall back to lesson teacher names', ()
     assert.deepEqual(fallback[0].lessonIds, ['1001', '1004'])
 })
 
+// Ensure all filter dimensions work together rather than independently replacing each other.
 test('teacher, subject, location, price, and availability filters combine', () => {
     const teachers = createTeacherOptions(lessons, [
         { id: 2002, firstName: 'Daniel', lastName: 'Roberts', lessonIds: [1002, 1003] }
@@ -37,6 +39,7 @@ test('teacher, subject, location, price, and availability filters combine', () =
     assert.deepEqual(matches.map(lesson => lesson.id), [1002])
 })
 
+// Check both directions for each coursework sort field and confirm the input array is preserved.
 test('all required sort fields support ascending and descending without mutating input', () => {
     const cases = [
         ['subject', [1002, 1003, 1004, 1001], [1001, 1004, 1003, 1002]],

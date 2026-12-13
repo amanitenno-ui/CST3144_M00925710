@@ -2,10 +2,12 @@ services:
   - type: web
     name: m00925710-after-school
     runtime: node
+    # Render runs install/start commands from the backend folder.
     rootDir: backend
     buildCommand: npm install
     startCommand: npm start
     plan: free
+    # Set the real secret in Render's Environment dashboard; do not commit it here.
     envVars:
       - key: MONGODB_URI
         sync: false

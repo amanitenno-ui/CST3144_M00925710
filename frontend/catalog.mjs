@@ -1,7 +1,8 @@
-// Pure catalogue helpers keep teacher matching, filtering, and sorting separate from Vue.
+// Pure helpers: they receive arrays and return results without fetching data or changing Vue state.
 
-// Link Atlas teacher records to lessons; use lesson teacher names until records load.
+// Build teacher filter options by joining each teacher's lessonIds to the lesson catalogue.
 export function createTeacherOptions(lessons, teachers) {
+    // map() transforms every teacher document into the smaller shape used by the dropdown.
     const linkedTeachers = teachers.map(teacher => {
         const lessonIds = lessons
             .filter(lesson => (teacher.lessonIds || []).some(id => String(id) === String(lesson.id)))
@@ -26,6 +27,7 @@ export function createTeacherOptions(lessons, teachers) {
 export function filterLessons(lessons, filters = {}, teacherOptions = []) {
     // A lesson stays visible only when it matches every active filter.
     const teacher = teacherOptions.find(item => item.id === String(filters.teacherId || ''))
+    // filter() keeps a lesson only if every selected condition evaluates to true.
     return lessons.filter(lesson => {
         const teacherMatches = !filters.teacherId || !teacher || teacher.lessonIds.includes(String(lesson.id))
         const subjectMatches = !filters.subject || lesson.subject === filters.subject
@@ -47,6 +49,7 @@ export function filterLessons(lessons, filters = {}, teacherOptions = []) {
 export function sortLessons(lessons, field = 'subject', ascending = true) {
     // Sort a copy so the original lesson list remains unchanged.
     const direction = ascending ? 1 : -1
+    // sort() comparator returns negative/positive/zero; direction flips primary order for descending.
     return [...lessons].sort((first, second) => {
         const firstValue = first[field]
         const secondValue = second[field]

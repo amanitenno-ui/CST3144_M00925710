@@ -1,32 +1,65 @@
 # CST3144 After-School Lessons
 
-Full-stack coursework project with a Vue front end and an Express/Node.js API.
+A full-stack lesson booking coursework project. The Vue 3 front end displays and filters lessons, while an Express API stores lesson, order, teacher, account, and session data in MongoDB Atlas.
 
-## Project folders
+## Repositories and live service
 
-- `frontend/` — Vue app (`index.html`).
-- `backend/` — Express server, native MongoDB driver, and one custom SVG image for each lesson. `backend/data/lesson-image-map.json` records each lesson's image path and alt text; `lesson-default.svg` is the shared load-error fallback.
-- `render.yaml` — Render service definition for the Express app (`backend/` is its root).
-- `AI-USE-RECORD.md` — record of AI assistance for the submission.
+- Vue front end: [GitHub repository](https://github.com/amanitenno-ui/CST3144_M00925710_Frontend)
+- Live front end: [GitHub Pages](https://amanitenno-ui.github.io/CST3144_M00925710_Frontend/)
+- Express backend: [GitHub repository](https://github.com/amanitenno-ui/CST3144_M00925710)
+- Lessons API: [Render endpoint](https://cst3144-m00925710.onrender.com/lessons)
+
+## Project structure
+
+- `frontend/` contains the Vue application in `index.html` and catalogue helpers in `catalog.mjs`.
+- `backend/` contains the Express server, MongoDB integration, route checks, lesson images, and teacher seed data.
+- `postman/` contains the exported API collection and local/Render environments.
+- `render.yaml` describes the Render web service.
+- `ROUTE-AND-CODE-GUIDE.md` explains the implemented API, the lesson update route, and possible additional routes.
+- `AI-USE-RECORD.md` documents the project's use of AI assistance.
 
 ## Run locally
 
-1. In `backend/`, copy `config.env.example` to `config.env` and set `MONGODB_URI` to the Atlas connection string for the `after_school` database. Never commit `config.env`.
-2. From `backend/`, run `npm install`, then `npm start`.
-3. Serve `frontend/index.html` with Live Server. On localhost it calls `http://localhost:3000`; when hosted, it calls the Render API at `https://cst3144-m00925710.onrender.com`.
-4. To run the backend route checks without writing to Atlas, use `cd backend && npm test`.
+1. In `backend/`, copy `config.env.example` to `config.env` and set `MONGODB_URI` to the Atlas connection string for the `after_school` database.
+2. From `backend/`, install dependencies and start the API:
 
-The Atlas database should contain `lessons`, `orders`, and `teachers` collections. The backend creates a `users` collection and a unique email index automatically. New account records are stored there with salted password hashes. Bearer sessions are stored as hashes in a `sessions` collection and expire after 30 days. On startup, the backend inserts the supplied teacher records only if `teachers` is empty.
+   ```sh
+   npm install
+   npm start
+   ```
+
+3. Serve `frontend/index.html` with a local web server such as VS Code Live Server. On `localhost` or `127.0.0.1`, the page calls `http://localhost:3000`.
+
+Keep `config.env` private. It contains the database credential and must not be committed or included in the submission archive.
+
+## Data and API
+
+The `after_school` database uses `lessons`, `orders`, `teachers`, `users`, and `sessions` collections. The server creates the users email index and session-expiry index at startup. User passwords and bearer session tokens are stored as hashes. Teacher seed records are inserted only when the teachers collection is empty; lessons are managed in Atlas.
+
+Implemented routes:
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/lessons` | List lessons. |
+| GET | `/teachers` | List teachers. |
+| GET | `/search?q=...` | Search lessons. |
+| POST | `/register` | Create an account and session. |
+| POST | `/login` | Verify an account and create a session. |
+| POST | `/logout` | End the bearer-token session. |
+| POST | `/orders` | Validate and save an order. |
+| PUT | `/lessons/:id` | Update supplied lesson fields, including availability. |
+
+The optional enrollment challenge route, `GET /enrolment/:lessonid`, is not implemented. See `ROUTE-AND-CODE-GUIDE.md` for the route walkthrough and ideas for additional GET, POST, PUT, and DELETE routes.
 
 ## Postman
 
-Import `postman/CST3144-After-School.postman_collection.json` and either `CST3144-Local.postman_environment.json` or `CST3144-Render.postman_environment.json`. Select the matching environment to set `baseUrl`; the collection includes GET requests, account registration/login/logout, order submission, and lesson availability updates. Set the `userName`, `userEmail`, `userTelephone`, and `userPassword` collection variables before using the account requests. Send login and logout using the same selected environment; the login test saves its token to that environment's `authToken`. Registration and order submission write persistent records to Atlas, while `PUT /lessons/:id` changes lesson data. Review the request descriptions before sending writes.
+Import `postman/CST3144-After-School.postman_collection.json` and select one of these environments:
 
-## Submission links
+- `postman/CST3144-Local.postman_environment.json`
+- `postman/CST3144-Render.postman_environment.json`
 
-- Vue repository: https://github.com/amanitenno-ui/CST3144_M00925710_Frontend
-- Vue app on GitHub Pages: https://amanitenno-ui.github.io/CST3144_M00925710_Frontend/
-- Express repository: https://github.com/amanitenno-ui/CST3144_M00925710
-- Render lessons endpoint: https://cst3144-m00925710.onrender.com/lessons
+Set the collection variables `userName`, `userEmail`, `userTelephone`, and `userPassword` before account requests. Login saves a bearer token in the selected environment; use that same environment for logout. Registration, order submission, and lesson updates write to the selected database, so review request bodies before sending them to Render.
 
-The coursework brief also requires exported MongoDB collections, exported Postman requests, and a ZIP under 10 MB. Do not include `node_modules/` or `config.env` in the ZIP.
+## Submission contents
+
+The coursework submission also requires MongoDB collection exports, exported Postman requests, and a ZIP archive smaller than 10 MB. Include the required exports and this project's two code folders. Exclude `node_modules/`, `config.env`, and other secrets from the archive.
